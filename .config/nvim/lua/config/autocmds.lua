@@ -213,7 +213,6 @@ vim.api.nvim_create_autocmd('User', {
 vim.api.nvim_create_autocmd('QuitPre', {
   desc = 'Quit when there is only nvim-tree',
   group = _G.autocmd_group,
-  nested = false,
   callback = function()
     if not _G.loaded['nvim-tree.lua'] then return end
 
@@ -233,11 +232,7 @@ vim.api.nvim_create_autocmd('QuitPre', {
     end
 
     if winCount == 1 and lastWinId == vim.api.nvim_get_current_win() then
-      if #vim.api.nvim_list_tabpages() == 1 then
-        vim.api.nvim_cmd({ cmd = 'qall' }, {})
-      else
-        vim.api.nvim_cmd({ cmd = 'tabclose' }, {})
-      end
+      tree.close()
     end
   end,
 })
