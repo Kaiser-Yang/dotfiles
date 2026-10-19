@@ -56,3 +56,4 @@ vim.o.textwidth = 80
 -- 'j': remove a comment leader when joining lines
 vim.o.formatoptions = 'cro/qlBj'
 vim.o.spelllang = 'en,cjk'
+vim.o.foldmethod = 'expr'
