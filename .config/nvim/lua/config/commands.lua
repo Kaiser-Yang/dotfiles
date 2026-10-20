@@ -31,6 +31,10 @@ end
 local command = {
   DetectConflictAndLoad = {
     callback = function(args)
+      if not _G.loaded['resolve.nvim'] then
+        vim.notify('"resolve.nvim" is not loaded.')
+        return
+      end
       local params = vim.split(args.args or '', '%s+', { trimempty = true })
       local list_type = nil
       local should_open = nil
