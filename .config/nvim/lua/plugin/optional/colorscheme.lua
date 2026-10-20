@@ -2,7 +2,7 @@ local u = require('utils')
 u.gh('catppuccin/nvim', nil, 'catppuccin')
 require('catppuccin').setup({
   compile_path = vim.fn.stdpath('cache') .. '/catppuccin',
-  default_integrations = false,
+  auto_integrations = false,
   integrations = {
     blink_cmp = {
       enabled = true,
