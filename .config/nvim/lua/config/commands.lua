@@ -27,6 +27,7 @@ local function pack_complete(_, CmdLine)
   end
   return candidates
 end
+
 local command = {
   DetectConflictAndLoad = {
     callback = function(args)
