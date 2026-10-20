@@ -44,7 +44,6 @@ local snippets_trigger_characters = {
   zsh = { '#' },
 }
 require('blink.cmp').setup({
-  snippets = { score_offset = 0 },
   sources = {
     default = default_sources,
     providers = {
