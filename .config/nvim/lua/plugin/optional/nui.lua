@@ -73,6 +73,7 @@ local function override_ui_input()
     })
     ui_input_on_init(self, opts, on_done)
   end
+
   local input_ui
   vim.ui.input = function(opts, on_confirm)
     assert(type(on_confirm) == 'function', 'missing on_confirm function')
@@ -121,9 +122,10 @@ local function override_ui_select()
     for index, item in ipairs(items) do
       local item_text = string.sub(format_item(item), 0, max_width)
       if not item_text:match('%d+%. ') then item_text = string.format('%d. %s', index, item_text):sub(0, max_width) end
-      if type(item) ~= 'table' then item = { __raw_item = item } end
-      item.index = index
-      menu_items[index] = Menu.item(item_text, item)
+      menu_items[index] = Menu.item(item_text, {
+        value = item,
+        index = index,
+      })
     end
 
     local menu_options = {
@@ -132,7 +134,7 @@ local function override_ui_select()
       max_height = max_height,
       lines = menu_items,
       on_close = function() on_done(nil, nil) end,
-      on_submit = function(item) on_done(item.__raw_item or item, item.index) end,
+      on_submit = function(item) on_done(item.value, item.index) end,
     }
 
     UISelect.super.init(self, popup_options, menu_options)
