@@ -5,8 +5,8 @@
       "src": "https://github.com/lewis6991/async.nvim"
     },
     "auto-session": {
-      "rev": "d93d91c32ef511b02bf3c56abe916a932f62b17a",
-      "src": "https://github.com/Kaiser-Yang/auto-session"
+      "rev": "02a5588f677970a9bc784115c62bef9e5855499b",
+      "src": "https://github.com/rmagatti/auto-session"
     },
     "blink-cmp-dap": {
       "rev": "772c51ff57025b0a02fcee31d1a3bd369ae370d5",
