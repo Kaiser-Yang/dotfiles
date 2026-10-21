@@ -20,7 +20,6 @@ end
 
 local function search_count()
   local last_search = vim.fn.getreg('/')
-  if vim.v.hlsearch == 0 then return last_search end
   local limit, timeout = 999, 50
   local ok, result = pcall(vim.fn.searchcount, { maxcount = limit + 1, timeout = timeout })
   if not ok or next(result) == nil then return '' end
@@ -51,9 +50,8 @@ require('lualine').setup({
     },
   },
   sections = {
-    lualine_c = { 'filename', 'filesize', indent, recording },
+    lualine_c = { 'filename', 'filesize', { indent, separator = { right = '' } }, { recording, separator = { right = '' } }, '%S' },
     lualine_x = {
-      { '%-10.S', separator = { left = '', right = '' } },
       search_count,
       'lsp_status',
       'fileformat',
