@@ -220,56 +220,10 @@ dap.adapters = {
     type = 'executable',
     command = 'gdb',
     args = { '--interpreter=dap', '--eval-command', 'set print pretty on' },
-  },
-  debugpy = function(cb, config)
-    local adapter
-    if config.request == 'attach' then
-      local port = (config.connect or config).port
-      local host = (config.connect or config).host or '127.0.0.1'
-      adapter = {
-        type = 'server',
-        port = port,
-        host = host,
-        options = { source_filetype = 'python' },
-      }
-    else
-      adapter = {
-        type = 'executable',
-        command = 'python',
-        args = { '-m', 'debugpy.adapter' },
-        options = { source_filetype = 'python' },
-      }
-    end
-    cb(adapter)
-  end,
+  }
 }
 dap.configurations = {
   c = c_cpp_rust_configuration,
   cpp = c_cpp_rust_configuration,
   rust = c_cpp_rust_configuration,
-  python = {
-    {
-      name = 'Launch',
-      type = 'debugpy',
-      request = 'launch',
-      program = get_exe,
-      console = 'integratedTerminal',
-      pythonPath = 'python',
-    },
-    {
-      name = 'Launch with Arg',
-      type = 'debugpy',
-      request = 'launch',
-      program = get_exe,
-      args = get_arg,
-      console = 'integratedTerminal',
-      pythonPath = 'python',
-    },
-    {
-      name = 'Attach to Server',
-      type = 'debugpy',
-      request = 'attach',
-      connect = get_connect,
-    },
-  },
 }
