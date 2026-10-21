@@ -3,6 +3,7 @@ u.gh('nvim-lua/plenary.nvim')
 u.gh('mayromr/blink-cmp-dap')
 u.gh('igorlfs/nvim-dap-view')
 u.gh('mfussenegger/nvim-dap')
+u.gh('leoluz/nvim-dap-go')
 
 local function get_exe()
   return coroutine.create(function(dap_run_co)
@@ -57,6 +58,7 @@ local function get_connect()
   end)
 end
 
+require('dap-go').setup()
 require('dap-view.base.keymaps').quit = {
   action = '<c-w>q',
   desc = 'quit',
@@ -240,27 +242,6 @@ dap.adapters = {
     end
     cb(adapter)
   end,
-  delve = function(callback, client_config)
-    local delve_config = {
-      type = 'server',
-      port = '${port}',
-      executable = { command = 'dlv', args = { 'dap', '-l', '127.0.0.1:${port}' } },
-      options = { initialize_timeout_sec = 20 },
-    }
-
-    if client_config.port == nil then
-      callback(delve_config)
-      return
-    end
-
-    local host = client_config.host
-    if host == nil then host = '127.0.0.1' end
-
-    local listener_addr = host .. ':' .. client_config.port
-    delve_config.port = client_config.port
-    delve_config.executable.args = { 'dap', '-l', listener_addr }
-    callback(delve_config)
-  end,
 }
 dap.configurations = {
   c = c_cpp_rust_configuration,
@@ -289,53 +270,6 @@ dap.configurations = {
       type = 'debugpy',
       request = 'attach',
       connect = get_connect,
-    },
-  },
-  go = {
-    {
-      name = 'Launch',
-      type = 'delve',
-      request = 'launch',
-      program = '${file}',
-      outputMode = 'remote',
-    },
-    {
-      name = 'Launch with Arg',
-      type = 'delve',
-      request = 'launch',
-      program = '${file}',
-      args = get_arg,
-      outputMode = 'remote',
-    },
-    {
-      name = 'Launch (Package)',
-      type = 'delve',
-      request = 'launch',
-      program = '${fileDirname}',
-      outputMode = 'remote',
-    },
-    {
-      name = 'Launch (Test go.mod)',
-      type = 'delve',
-      request = 'launch',
-      mode = 'test',
-      program = './${relativeFileDirname}',
-      outputMode = 'remote',
-    },
-    {
-      name = 'Launch (Test)',
-      type = 'delve',
-      request = 'launch',
-      mode = 'test',
-      program = '${file}',
-      outputMode = 'remote',
-    },
-    {
-      name = 'Attach',
-      type = 'delve',
-      mode = 'local',
-      request = 'attach',
-      processId = get_pid,
     },
   },
 }
