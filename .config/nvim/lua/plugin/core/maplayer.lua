@@ -5,6 +5,7 @@ u.gh('Kaiser-Yang/maplayer.nvim')
 -- We must remove this to make "gc" work
 vim.api.nvim_del_keymap('n', 'gcc')
 local h = require('handler')
+-- stylua: ignore start
 local opts = {
   -- Builtin
   { key = 'j', mode = 'nx', desc = 'Record Jump List', handler = h.builtin.jump_list_wrap('j') },
@@ -394,4 +395,5 @@ local opts = {
   { key = '<f11>', desc = 'Dap Step Into', handler = h.dap.step_into },
   { key = '<f12>', desc = 'Dap Step Out', handler = h.dap.step_out },
 }
+-- stylua: ignore end
 require('maplayer').setup(opts)
