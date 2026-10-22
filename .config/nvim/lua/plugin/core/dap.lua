@@ -216,19 +216,19 @@ local c_cpp_rust_configuration = {
     cwd = '${workspaceFolder}',
   },
 }
-dap.adapters = {
+dap.adapters = vim.tbl_extend('force', dap.adapters, {
   codelldb = { type = 'executable', command = 'codelldb' },
   gdb = {
     type = 'executable',
     command = 'gdb',
     args = { '--interpreter=dap', '--eval-command', 'set print pretty on' },
   },
-}
-dap.configurations = {
+})
+dap.configurations = vim.tbl_extend('force', dap.configurations, {
   c = c_cpp_rust_configuration,
   cpp = c_cpp_rust_configuration,
   rust = c_cpp_rust_configuration,
-}
+})
 for _, buf in ipairs(vim.api.nvim_list_bufs()) do
   if u.buffer.normal(buf) then vim.api.nvim_buf_call(buf, require('persistent-breakpoints.api').load_breakpoints) end
 end
