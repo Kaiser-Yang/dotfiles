@@ -40,22 +40,12 @@ vim.api.nvim_create_autocmd('TextYankPost', {
   end,
 })
 
-local force = false
-vim.api.nvim_create_autocmd('ModeChanged', {
+vim.api.nvim_create_autocmd('InsertEnter', {
   desc = 'Disable hlsearch when leaving normal mode',
   group = _G.autocmd_group,
   callback = function()
     if u.in_macro_executing() then return end
-    ---@diagnostic disable-next-line: undefined-field
-    local new = vim.v.event.new_mode
-    local clear = false
-    if new == 'c' then
-      if vim.fn.getcmdtype() == ':' then force = true end
-    elseif new ~= 'n' or force then
-      clear = true
-      if new == 'n' then force = false end
-    end
-    if clear then vim.schedule_wrap(vim.cmd.nohlsearch)() end
+    vim.schedule_wrap(vim.cmd.nohlsearch)()
   end,
 })
 
