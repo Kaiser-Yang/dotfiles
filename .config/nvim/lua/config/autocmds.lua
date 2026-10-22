@@ -57,19 +57,15 @@ vim.api.nvim_create_autocmd('TextYankPost', {
   callback = function()
     assert(vim.v.event.regcontents)
     local size = 0
-    local should_hl = nil
+    local should_hl = true
     ---@diagnostic disable-next-line: param-type-mismatch
     for _, line in ipairs(vim.v.event.regcontents) do
       size = size + #line
-      if limit == nil and size > 0 then
-        should_hl = true
-        break
-      elseif size > limit then
+      if size > limit then
         should_hl = false
         break
       end
     end
-    if should_hl == nil then should_hl = size > 0 end
     if should_hl then vim.hl.on_yank({ timeout = timeout }) end
   end,
 })
