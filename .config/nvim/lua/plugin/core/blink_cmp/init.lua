@@ -4,6 +4,7 @@ u.gh('saghen/blink.lib')
 u.gh('saghen/blink.cmp')
 
 local function default_sources()
+  if vim.b.nui_completion then return { 'ui_input', 'buffer', 'dictionary' } end
   local res = {}
   local sql_file = vim.tbl_contains({ 'sql', 'mysql', 'plsql' }, vim.bo.filetype)
   if sql_file then
@@ -47,6 +48,10 @@ require('blink.cmp').setup({
   sources = {
     default = default_sources,
     providers = {
+      ui_input = {
+        name = 'Input',
+        module = 'plugin.core.blink_cmp.ui_input',
+      },
       lsp = {
         transform_items = function(_, items)
           local res = {}

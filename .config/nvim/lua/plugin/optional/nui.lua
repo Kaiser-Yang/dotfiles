@@ -71,6 +71,10 @@ local function override_ui_input()
       on_close = function() on_done(nil) end,
       on_submit = function(value) on_done(value) end,
     })
+    if opts.completion and opts.completion ~= '' then
+      vim.b[self.bufnr].nui_completion = opts.completion
+      vim.b[self.bufnr].completion = true
+    end
     ui_input_on_init(self, opts, on_done)
   end
 
