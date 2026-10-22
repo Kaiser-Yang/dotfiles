@@ -12,6 +12,12 @@ local function get_current_breakpoint()
   return nil
 end
 
+local function save_breakpoints()
+  if _G.loaded['persistent-breakpoints.nvim'] then
+    require('persistent-breakpoints.api').breakpoints_changed_in_current_buffer()
+  end
+end
+
 M.toggle_virtual_text = function()
   if not _G.loaded['nvim-dap-view'] then return false end
   local status = not require('dap-view.setup').config.virtual_text.enabled
@@ -53,7 +59,10 @@ M.set_hit_count_breakpoint = function()
   local bp = get_current_breakpoint()
   local default = bp and bp.hitCondition or nil
   vim.ui.input({ prompt = 'Hit Count Breakpoint', default = default, normal = default ~= nil }, function(input)
-    if input and input ~= '' and input ~= default then require('dap').set_breakpoint(nil, input) end
+    if input and input ~= '' and input ~= default then
+      require('dap').set_breakpoint(nil, input)
+      save_breakpoints()
+    end
   end)
   return true
 end
@@ -63,7 +72,10 @@ M.set_condition_breakpoint = function()
   local bp = get_current_breakpoint()
   local default = bp and bp.condition or nil
   vim.ui.input({ prompt = 'Condition Breakpoint', default = default, normal = default ~= nil }, function(input)
-    if input and input ~= '' and input ~= default then require('dap').set_breakpoint(input) end
+    if input and input ~= '' and input ~= default then
+      require('dap').set_breakpoint(input)
+      save_breakpoints()
+    end
   end)
   return true
 end
@@ -73,7 +85,10 @@ M.set_log_point = function()
   local bp = get_current_breakpoint()
   local default = bp and bp.logMessage or nil
   vim.ui.input({ prompt = 'Log Point', default = default, normal = default ~= nil }, function(input)
-    if input and input ~= '' and input ~= default then require('dap').set_breakpoint(nil, nil, input) end
+    if input and input ~= '' and input ~= default then
+      require('dap').set_breakpoint(nil, nil, input)
+      save_breakpoints()
+    end
   end)
   return true
 end
@@ -81,11 +96,16 @@ end
 M.toggle_breakpoint = function()
   if not _G.loaded['nvim-dap'] then return false end
   require('dap').toggle_breakpoint()
+  save_breakpoints()
   return true
 end
 
 M.clear_breakpoints = function()
   if not _G.loaded['nvim-dap'] then return false end
+  if _G.loaded['persistent-breakpoints.nvim'] then
+    require('persistent-breakpoints.api').clear_all_breakpoints()
+    return true
+  end
   require('dap').clear_breakpoints()
   return true
 end

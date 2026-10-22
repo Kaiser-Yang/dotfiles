@@ -1,6 +1,4 @@
 non-ascii.nvim
 nvim-jdtls
 overseer.nvim
-persistent-breakpoints.nvim
 vim-interestingwords
-vim-matchup

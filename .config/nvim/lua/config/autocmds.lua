@@ -340,3 +340,12 @@ vim.api.nvim_create_autocmd({ 'InsertEnter', 'InsertLeave' }, {
   desc = 'Enable/diable diagnostic',
   callback = function(ev) vim.diagnostic.enable(ev.event == 'InsertLeave', { bufnr = ev.buf }) end,
 })
+
+vim.api.nvim_create_autocmd('BufReadPost', {
+  desc = 'Load persistent breakpoints for files',
+  group = _G.autocmd_group,
+  callback = function(ev)
+    if not u.buffer.normal(ev.buf) or not _G.loaded['persistent-breakpoints.nvim'] then return end
+    require('persistent-breakpoints.api').load_breakpoints()
+  end,
+})

@@ -3,6 +3,7 @@ u.gh('nvim-lua/plenary.nvim')
 u.gh('mayromr/blink-cmp-dap')
 u.gh('igorlfs/nvim-dap-view')
 u.gh('mfussenegger/nvim-dap')
+u.gh('Weissle/persistent-breakpoints.nvim')
 u.gh('leoluz/nvim-dap-go')
 
 local function get_exe()
@@ -58,6 +59,7 @@ local function get_connect()
   end)
 end
 
+require('persistent-breakpoints').setup({ always_reload = true })
 require('dap-go').setup()
 require('dap-view.base.keymaps').quit = {
   action = '<c-w>q',
@@ -220,10 +222,13 @@ dap.adapters = {
     type = 'executable',
     command = 'gdb',
     args = { '--interpreter=dap', '--eval-command', 'set print pretty on' },
-  }
+  },
 }
 dap.configurations = {
   c = c_cpp_rust_configuration,
   cpp = c_cpp_rust_configuration,
   rust = c_cpp_rust_configuration,
 }
+for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+  if u.buffer.normal(buf) then vim.api.nvim_buf_call(buf, require('persistent-breakpoints.api').load_breakpoints) end
+end
