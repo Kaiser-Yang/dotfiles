@@ -65,7 +65,7 @@ vim.api.nvim_create_autocmd('InsertEnter', {
 })
 
 local limit = 1024 * 1024 -- 1 MB
-local timeout = 300       -- Unit: ms
+local timeout = 300 -- Unit: ms
 vim.api.nvim_create_autocmd('TextYankPost', {
   desc = 'Highlight after yanking',
   group = _G.autocmd_group,
