@@ -216,7 +216,18 @@ vim.api.nvim_create_autocmd('QuitPre', {
     end
 
     if winCount == 1 and lastWinId == vim.api.nvim_get_current_win() then
+      local treeWidth = vim.api.nvim_win_get_width(tree.winid())
       tree.close()
+      -- Reopen the tree if quitting leaves the original window open.
+      vim.schedule(function()
+        if vim.v.exiting ~= vim.NIL or not vim.api.nvim_win_is_valid(lastWinId) then return end
+        vim.api.nvim_win_call(lastWinId, function()
+          if not tree.is_visible() then
+            tree.open()
+            vim.api.nvim_win_set_width(tree.winid(), treeWidth)
+          end
+        end)
+      end)
     end
   end,
 })
