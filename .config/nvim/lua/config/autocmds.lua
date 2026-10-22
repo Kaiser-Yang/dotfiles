@@ -1,5 +1,20 @@
 local u = require('utils')
 
+vim.api.nvim_create_autocmd('BufWinLeave', {
+  desc = 'Save window view',
+  group = _G.autocmd_group,
+  callback = function(ev)
+    if vim.bo[ev.buf].buftype ~= '' or vim.api.nvim_buf_get_name(ev.buf) == '' then return end
+    vim.cmd('silent! mkview')
+  end,
+})
+
+vim.api.nvim_create_autocmd('BufWinEnter', {
+  desc = 'Restore window view',
+  group = _G.autocmd_group,
+  command = 'silent! loadview',
+})
+
 vim.api.nvim_create_autocmd('PackChanged', {
   desc = 'Build plugins when changed',
   group = _G.autocmd_group,
@@ -86,18 +101,6 @@ vim.api.nvim_create_autocmd('FileType', {
         vim.schedule_wrap(vim.treesitter.start)(ev.buf)
       else
         vim.treesitter.start(ev.buf)
-      end
-    end
-    if u.enabled('treesitter_foldexpr') and u.treesitter_available(ev.buf, 'folds') then
-      for _, win in ipairs(vim.api.nvim_list_wins()) do
-        if
-            vim.api.nvim_win_is_valid(win)
-            and vim.api.nvim_win_get_buf(win) == ev.buf
-            and (vim.wo[win][0].foldmethod ~= 'expr' or vim.wo[win][0].foldexpr ~= 'v:lua.vim.treesitter.foldexpr()')
-        then
-          vim.wo[win][0].foldmethod = 'expr'
-          vim.wo[win][0].foldexpr = 'v:lua.vim.treesitter.foldexpr()'
-        end
       end
     end
   end,

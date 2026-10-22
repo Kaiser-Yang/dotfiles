@@ -18,6 +18,7 @@ vim.opt.listchars = { tab = '» ', trail = '·', lead = '·', nbsp = '␣' }
 vim.o.ignorecase = true
 vim.o.smartcase = true
 vim.o.foldlevel = 99999
+vim.opt.foldopen:remove('mark')
 vim.o.foldcolumn = '1'
 vim.opt.fillchars = {
   fold = ' ',
@@ -38,7 +39,7 @@ vim.o.scrolloff = 5
 vim.o.concealcursor = 'nvic'
 vim.o.guicursor = 'n-v-c-sm:block,i-ci-ve:ver25,r-cr-o:hor20,t:block-TermCursor'
 vim.o.shadafile = require('utils').shadafile()
-vim.o.sessionoptions = 'curdir,help,tabpages,winsize,winpos'
+vim.o.sessionoptions = 'curdir,help,tabpages,winsize'
 vim.o.showtabline = 0
 vim.o.statusline = ' '
 vim.o.showcmd = true
@@ -56,3 +57,4 @@ vim.o.textwidth = 80
 vim.o.formatoptions = 'cro/qlBj'
 vim.o.spelllang = 'en,cjk'
 vim.o.foldmethod = 'expr'
+vim.o.foldexpr = 'v:lua.vim.treesitter.foldexpr()'
