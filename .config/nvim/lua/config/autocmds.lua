@@ -178,8 +178,6 @@ vim.api.nvim_create_autocmd('FileType', {
   end,
 })
 
--- INFO:
--- This will not be trigger by auto-save when 'CursorHold'
 vim.api.nvim_create_autocmd('BufWritePre', {
   desc = 'Format on save',
   group = _G.autocmd_group,
