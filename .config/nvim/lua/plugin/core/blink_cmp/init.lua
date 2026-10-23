@@ -3,6 +3,8 @@ u.gh('Kaiser-Yang/blink-cmp-dictionary')
 u.gh('saghen/blink.lib')
 u.gh('saghen/blink.cmp')
 
+if not require('blink.cmp').library_available() then u.build_plugin('blink.cmp') end
+
 local function default_sources()
   if vim.b.nui_completion then return { 'ui_input', 'buffer', 'dictionary' } end
   local res = {}
