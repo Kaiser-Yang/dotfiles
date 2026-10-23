@@ -4,7 +4,7 @@ vim.api.nvim_create_autocmd('BufWinLeave', {
   desc = 'Save window view',
   group = _G.autocmd_group,
   callback = function(ev)
-    if vim.bo[ev.buf].buftype ~= '' or vim.api.nvim_buf_get_name(ev.buf) == '' then return end
+    if vim.api.nvim_buf_get_name(ev.buf) == '' then return end
     vim.cmd('silent! mkview')
   end,
 })
@@ -12,7 +12,10 @@ vim.api.nvim_create_autocmd('BufWinLeave', {
 vim.api.nvim_create_autocmd('BufWinEnter', {
   desc = 'Restore window view',
   group = _G.autocmd_group,
-  command = 'silent! loadview',
+  callback = function(ev)
+    if vim.api.nvim_buf_get_name(ev.buf) == '' then return end
+    vim.cmd('silent! loadview')
+  end,
 })
 
 vim.api.nvim_create_autocmd('PackChanged', {
