@@ -30,34 +30,6 @@ vim.api.nvim_create_autocmd('PackChanged', {
   end,
 })
 
--- INFO:
--- In vim, copying with named registers will change the unnamed registers
--- We use these two auto commands here to prevent this.
-local unnamed_reg_content
-local unnamed_reg_type
-vim.api.nvim_create_autocmd('VimEnter', {
-  desc = 'Store the unnamed register after entering',
-  group = _G.autocmd_group,
-  callback = function()
-    unnamed_reg_content = vim.fn.getreg('"')
-    unnamed_reg_type = vim.fn.getregtype('"')
-  end,
-  once = true,
-})
-
-vim.api.nvim_create_autocmd('TextYankPost', {
-  desc = 'Store or restore the unnamed register',
-  group = _G.autocmd_group,
-  callback = function()
-    if vim.v.event.regname ~= '' and vim.v.event.regname ~= '"' then
-      vim.fn.setreg('"', unnamed_reg_content, unnamed_reg_type)
-    else
-      unnamed_reg_content = vim.fn.getreg('"')
-      unnamed_reg_type = vim.fn.getregtype('"')
-    end
-  end,
-})
-
 vim.api.nvim_create_autocmd('InsertEnter', {
   desc = 'Disable hlsearch when leaving normal mode',
   group = _G.autocmd_group,
