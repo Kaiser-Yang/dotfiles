@@ -59,7 +59,7 @@ local function get_connect()
   end)
 end
 
-require('persistent-breakpoints').setup({ always_reload = true })
+require('persistent-breakpoints').setup()
 require('dap-go').setup()
 require('dap-view.base.keymaps').quit = {
   action = '<c-w>q',
