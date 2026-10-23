@@ -93,7 +93,10 @@ vim.api.nvim_create_autocmd('LspAttach', {
         desc = 'LSP document highlight',
         group = highlight_augroup,
         buffer = ev.buf,
-        callback = vim.lsp.buf.document_highlight,
+        callback = function ()
+          vim.lsp.buf.clear_references()
+          vim.lsp.buf.document_highlight()
+        end
       })
       vim.api.nvim_create_autocmd({ 'CursorMovedI', 'CursorMovedC', 'CursorMoved', 'ModeChanged', 'BufLeave' }, {
         desc = 'Clear LSP document highlight',
