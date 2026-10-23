@@ -35,18 +35,54 @@ local function hack(suffix)
   return '<esc>'
 end
 
---- @param keycode string
---- @return string|boolean
-local function autopair(keycode)
-  local core = require('ultimate-autopair.core')
-  core.get_run(keycode)
-  local res = core.run_run(keycode)
-  u.key.feed(res, 'n', false)
-  return res and res ~= ''
+local keycode_to_function
+local function blink_pairs(keycode)
+  if keycode_to_function == nil then
+    local ops = require('blink.pairs.mappings.ops')
+    local rule_lib = require('blink.pairs.rule')
+    local rules_by_key = rule_lib.parse(require('blink.pairs.config').mappings.pairs)
+    local all_rules = rule_lib.get_all(rules_by_key)
+    keycode_to_function = {}
+    for key, rules in pairs(rules_by_key) do
+      keycode_to_function[vim.keycode(key)] = ops.on_key(key, rules)
+    end
+    keycode_to_function[vim.keycode('<bs>')] = ops.backspace(all_rules)
+    keycode_to_function[vim.keycode('<cr>')] = ops.enter(all_rules)
+    keycode_to_function[vim.keycode('<space>')] = ops.space(all_rules)
+    for key, direction in pairs({ ['<m-e>'] = 'fwd', ['<m-E>'] = 'rev' }) do
+      keycode_to_function[vim.keycode(key)] = function()
+        return "<C-g>U<Cmd>lua require('blink.pairs.mappings.wrap.treesitter').wrap('" .. direction .. "')<CR>"
+      end
+    end
+    keycode_to_function[vim.keycode('<m-tab>')] = function()
+      local ctx = require('blink.pairs.context').new()
+      if not require('blink.pairs.watcher').attach(ctx.bufnr) then return false end
+      local pair = ctx.parser.get_surrounding_match_pair(ctx.bufnr, ctx.cursor.row - 1, ctx.cursor.col, true)
+      -- Older blink.pairs versions include an opening delimiter under the insert cursor.
+      if pair and pair[1].line == ctx.cursor.row - 1 and pair[1].col >= ctx.cursor.col then
+        if ctx.cursor.col == 0 then return false end
+        pair = ctx.parser.get_surrounding_match_pair(ctx.bufnr, ctx.cursor.row - 1, ctx.cursor.col - 1)
+      end
+      if not pair or pair[2].line ~= ctx.cursor.row - 1 then return false end
+      local closing = pair[2]
+      local text = ctx.line:sub(ctx.cursor.col + 1, closing.col + #(closing[2] or closing[1]))
+      local distance = vim.fn.strchars(text, 1)
+      if distance <= 0 then return false end
+      return ops.shift_keycode(distance)
+    end
+  end
+  local handler = keycode_to_function[keycode]
+  return handler and handler() or false
 end
 
 function M.auto_pair_wrap(key)
-  return function() return autopair(vim.keycode(key)) end
+  return function()
+    local keycode = vim.keycode(key)
+    if not _G.loaded['blink.pairs'] or not require('blink.pairs.mappings').is_enabled() then
+      return keycode ~= vim.keycode('<m-tab>') and key or false
+    end
+    return blink_pairs(keycode)
+  end
 end
 
 function M.surround_visual()
@@ -68,21 +104,8 @@ end
 
 function M.smart_tab()
   local cursor_pos = vim.api.nvim_win_get_cursor(0)
-  vim.schedule(function()
-    if string.sub(vim.api.nvim_get_current_line(), 1, cursor_pos[2]):match('^%s*$') then
-      return
-    elseif vim.deep_equal(cursor_pos, vim.api.nvim_win_get_cursor(0)) then
-      if M.auto_pair_wrap('<m-tab>')() then return end
-      local res = ''
-      if vim.bo.expandtab then
-        res = string.rep(' ', vim.bo.shiftwidth)
-      else
-        res = '<c-v><tab>'
-      end
-      u.key.feed(res, 'nt')
-    end
-  end)
-  return '<tab>'
+  if vim.api.nvim_get_current_line():sub(1, cursor_pos[2]):match('^%s*$') then return '<tab>' end
+  return M.auto_pair_wrap('<m-tab>')() or '<tab>'
 end
 
 return M

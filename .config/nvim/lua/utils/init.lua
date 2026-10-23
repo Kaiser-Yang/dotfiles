@@ -155,9 +155,11 @@ local function build_telescope_fzf_native()
 end
 local function build_nvim_treesitter() vim.cmd('TSUpdate') end
 local function build_blink_cmp() require('blink.cmp').build():pwait() end
+local function build_blink_pairs() require('blink.pairs').download():pwait() end
 register_build('telescope-fzf-native.nvim', build_telescope_fzf_native)
 register_build('nvim-treesitter', build_nvim_treesitter)
 register_build('blink.cmp', build_blink_cmp)
+register_build('blink.pairs', build_blink_pairs)
 local function build_plugin_internal(name)
   local fn = builders[name]
   if not fn then return end

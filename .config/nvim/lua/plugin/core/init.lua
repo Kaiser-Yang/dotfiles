@@ -1,6 +1,8 @@
 vim.schedule(function()
   -- Completion engine (blink)
   require('plugin.core.blink_cmp')
+  -- Auto pairs and rainbow highlighting
+  require('plugin.core.blink_pairs')
   -- Code formatter
   require('plugin.core.conform')
   -- Debug Adapter Protocol (DAP) integration
@@ -21,6 +23,4 @@ vim.schedule(function()
   require('plugin.core.surround')
   -- Fuzzy finder / pickers (Telescope)
   require('plugin.core.telescope')
-  -- Auto pairs plugin
-  require('plugin.core.ultimate_autopair')
 end)

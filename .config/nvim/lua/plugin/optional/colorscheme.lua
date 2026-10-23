@@ -9,6 +9,7 @@ require('catppuccin').setup({
       style = 'boarded',
     },
     blink_indent = true,
+    blink_pairs = true,
     dadbod_ui = true,
     dap = true,
     dropbar = {
@@ -21,7 +22,6 @@ require('catppuccin').setup({
     lualine = { enabled = true },
     nvim_surround = false,
     nvimtree = true,
-    rainbow_delimiters = true,
     telescope = { enabled = true },
     treesitter_context = true,
     render_markdown = true,
