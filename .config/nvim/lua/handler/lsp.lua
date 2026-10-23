@@ -1,6 +1,9 @@
 local u = require('utils')
 local M = {}
 
+function M.toggle_references() return require('handler.lsp_highlight').toggle() end
+function M.clear_all_pinned_references() return require('handler.lsp_highlight').clear_all() end
+
 function M.toggle_inlay_hint()
   local bufnr = vim.api.nvim_get_current_buf()
   local clients = vim.lsp.get_clients({ bufnr = bufnr })

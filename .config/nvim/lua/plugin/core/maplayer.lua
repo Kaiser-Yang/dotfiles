@@ -85,6 +85,8 @@ local opts = {
   { key = 'grd', desc = 'Declaration', handler = h.lsp.declaration },
   { key = 'grx', desc = 'Code Lens', handler = h.lsp.codelens_run },
   { key = 'grr', desc = 'Reference', handler = h.lsp.references },
+  { key = 'grh', desc = 'Toggle Pinned References', handler = h.lsp.toggle_references },
+  { key = 'grH', desc = 'Clear Buffer Pinned References', handler = h.lsp.clear_all_pinned_references },
   { key = 'grI', desc = 'Implementation', handler = h.lsp.implementation },
   { key = 'gri', desc = 'Incoming Call', handler = h.lsp.incoming_calls },
   { key = 'gro', desc = 'Outgoing Call', handler = h.lsp.outgoing_calls },
