@@ -66,11 +66,11 @@ vim.api.nvim_create_autocmd('FileType', {
   callback = function(ev)
     if not vim.api.nvim_buf_is_valid(ev.buf) then return end
     if
-        u.enabled('treesitter_highlight')
-        and u.treesitter_available(ev.buf, 'highlights')
-        -- INFO:
-        -- lua, markdown, help and query files will be started by neovim automatically
-        and not vim.tbl_contains({ 'lua', 'markdown', 'help', 'query' }, vim.bo[ev.buf].filetype)
+      u.enabled('treesitter_highlight')
+      and u.treesitter_available(ev.buf, 'highlights')
+      -- INFO:
+      -- lua, markdown, help and query files will be started by neovim automatically
+      and not vim.tbl_contains({ 'lua', 'markdown', 'help', 'query' }, vim.bo[ev.buf].filetype)
     then
       if not vim.v.vim_did_init then
         vim.schedule_wrap(vim.treesitter.start)(ev.buf)
