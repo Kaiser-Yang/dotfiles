@@ -102,9 +102,31 @@ function M.hack_wrap(suffix)
   end
 end
 
+function M.smart_tab_after_indent(previous_indent)
+  local cursor_pos = vim.api.nvim_win_get_cursor(0)
+  local indent = vim.api.nvim_get_current_line():match('^[ \t]*')
+  if cursor_pos[2] < #indent then
+    vim.api.nvim_win_set_cursor(0, { cursor_pos[1], #indent })
+  elseif vim.fn.indent(cursor_pos[1]) == previous_indent then
+    -- Already aligned, or the indent expression could not suggest an indent.
+    u.key.feed('<tab>', 'ni')
+  end
+end
+
 function M.smart_tab()
   local cursor_pos = vim.api.nvim_win_get_cursor(0)
-  if vim.api.nvim_get_current_line():sub(1, cursor_pos[2]):match('^%s*$') then return '<tab>' end
+  if vim.api.nvim_get_current_line():sub(1, cursor_pos[2]):match('^%s*$') then
+    local indentkeys = vim.bo.indentexpr ~= '' and vim.bo.indentkeys or vim.bo.cindent and vim.bo.cinkeys
+    if indentkeys and vim.tbl_contains(vim.split(indentkeys, ','), '!^F') then
+      -- Run the native reindent first, then decide whether an ordinary Tab is needed.
+      u.key.feed(
+        ('<c-f><cmd>lua require("handler.pair").smart_tab_after_indent(%d)<cr>'):format(vim.fn.indent(cursor_pos[1])),
+        'ni'
+      )
+      return true
+    end
+    return '<tab>'
+  end
   return M.auto_pair_wrap('<m-tab>')() or '<tab>'
 end
 
