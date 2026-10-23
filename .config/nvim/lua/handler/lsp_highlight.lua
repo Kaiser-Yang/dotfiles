@@ -77,6 +77,19 @@ local function remove_group(state, group)
   end
 end
 
+local function add_mark(state, group, row, col, end_row, end_col)
+  local id = vim.api.nvim_buf_set_extmark(state.bufnr, namespace, row, col, {
+    end_row = end_row,
+    end_col = end_col,
+    hl_group = 'PinnedLspReference' .. group.color,
+    priority = 200,
+    right_gravity = true,
+    end_right_gravity = false,
+    invalidate = true,
+  })
+  table.insert(group.marks, id)
+end
+
 function M.clear_all(bufnr)
   bufnr = bufnr or vim.api.nvim_get_current_buf()
   local state = states[bufnr]
@@ -116,11 +129,11 @@ end
 function M.pin()
   local bufnr = vim.api.nvim_get_current_buf()
   local method = 'textDocument/documentHighlight'
-  if #vim.lsp.get_clients({ bufnr = bufnr, method = method }) == 0 then
-    vim.notify('No LSP client supports document highlights in this buffer', vim.log.levels.INFO, { title = 'LSP' })
+  local has_lsp = #vim.lsp.get_clients({ bufnr = bufnr, method = method }) > 0
+  local cursor = vim.api.nvim_win_get_cursor(0)
+  if not has_lsp and vim.fn.match(vim.api.nvim_get_current_line():sub(cursor[2] + 1), [[^\k]]) == -1 then
     return true
   end
-  local cursor = vim.api.nvim_win_get_cursor(0)
   local state = states[bufnr]
   if not state then
     state = { bufnr = bufnr, groups = {}, next_color = 1 }
@@ -131,6 +144,19 @@ function M.pin()
   local group = { marks = {}, pending = true, row = cursor[1] - 1, col = cursor[2], color = state.next_color }
   state.next_color = state.next_color % #colors + 1
   table.insert(state.groups, group)
+  if not has_lsp then
+    group.pending = false
+    local word = vim.fn.expand('<cword>')
+    local pattern = [[\C\<\V]] .. vim.fn.escape(word, [[\]]) .. [[\>]]
+    local matches = vim.fn.matchbufline(bufnr, pattern, 1, '$')
+    -- matchbufline returns dictionaries; Neovim's generated annotation says string[].
+    ---@cast matches {lnum: integer, byteidx: integer, text: string}[]
+    for _, match in ipairs(matches) do
+      add_mark(state, group, match.lnum - 1, match.byteidx, match.lnum - 1, match.byteidx + #match.text)
+    end
+    if #group.marks == 0 then remove_group(state, group) end
+    return true
+  end
   local tick = vim.api.nvim_buf_get_changedtick(bufnr)
   local win = vim.api.nvim_get_current_win()
   local encodings = {}
@@ -160,16 +186,7 @@ function M.pin()
           local key = table.concat({ range.start.line, start_col, range['end'].line, end_col }, ':')
           if not seen[key] then
             seen[key] = true
-            local id = vim.api.nvim_buf_set_extmark(bufnr, namespace, range.start.line, start_col, {
-              end_row = range['end'].line,
-              end_col = end_col,
-              hl_group = 'PinnedLspReference' .. group.color,
-              priority = 200,
-              right_gravity = true,
-              end_right_gravity = false,
-              invalidate = true,
-            })
-            table.insert(group.marks, id)
+            add_mark(state, group, range.start.line, start_col, range['end'].line, end_col)
           end
         end
       end
