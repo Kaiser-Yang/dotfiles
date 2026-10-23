@@ -86,7 +86,7 @@ vim.api.nvim_create_autocmd('LspAttach', {
   group = _G.autocmd_group,
   callback = function(ev)
     local client = vim.lsp.get_client_by_id(ev.data.client_id)
-    local highlight_augroup, lightbulb_augroup
+    local highlight_augroup
     if client and client:supports_method('textDocument/documentHighlight', ev.buf) then
       highlight_augroup = vim.api.nvim_create_augroup('lsp-highlight', { clear = false })
       vim.api.nvim_create_autocmd('CursorHold', {
@@ -102,21 +102,6 @@ vim.api.nvim_create_autocmd('LspAttach', {
         callback = vim.lsp.buf.clear_references,
       })
     end
-    if _G.loaded['nvim-lightbulb'] and client and client:supports_method('textDocument/codeAction', ev.buf) then
-      lightbulb_augroup = vim.api.nvim_create_augroup('nvim-lightbulb', { clear = false })
-      vim.api.nvim_create_autocmd('CursorHold', {
-        desc = 'LSP code action lightbulb',
-        group = lightbulb_augroup,
-        buffer = ev.buf,
-        callback = require('nvim-lightbulb').update_lightbulb,
-      })
-      vim.api.nvim_create_autocmd({ 'CursorMoved', 'ModeChanged', 'BufLeave' }, {
-        desc = 'Clear LSP code action lightbulb',
-        group = lightbulb_augroup,
-        buffer = ev.buf,
-        callback = function(ev2) require('nvim-lightbulb').clear_lightbulb(ev2.buf) end,
-      })
-    end
     if _G.loaded['conform.nvim'] then vim.o.formatexpr = "v:lua.require'conform'.formatexpr()" end
     vim.api.nvim_create_autocmd('LspDetach', {
       desc = 'Clear LSP auto commands',
@@ -125,10 +110,6 @@ vim.api.nvim_create_autocmd('LspAttach', {
         if highlight_augroup then
           vim.lsp.buf.clear_references()
           vim.api.nvim_clear_autocmds({ group = highlight_augroup, buffer = ev2.buf })
-        end
-        if lightbulb_augroup then
-          require('nvim-lightbulb').clear_lightbulb(ev2.buf)
-          vim.api.nvim_clear_autocmds({ group = lightbulb_augroup, buffer = ev2.buf })
         end
       end,
     })

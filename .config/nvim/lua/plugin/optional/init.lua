@@ -19,8 +19,6 @@ vim.schedule(function()
   require('plugin.optional.fidget')
   -- Flash
   require('plugin.optional.flash')
-  -- Code action indicator
-  require('plugin.optional.lightbulb')
   -- Statusline
   require('plugin.optional.lualine')
   -- Open markdown preview in browser
