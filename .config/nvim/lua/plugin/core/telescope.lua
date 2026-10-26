@@ -116,8 +116,6 @@ local opts = {
     }),
     grep_string = { additional_args = additional_args },
     find_files = { find_command = find_command },
-    help_tags = { mappings = {} },
-    man_pages = { mappings = {} },
   },
   extensions = {
     live_grep_args = {
@@ -133,10 +131,10 @@ local h = require('handler')
 local a = require('telescope.actions')
 local ag = require('telescope.actions.generate')
 local insert_and_normal = {
-  ['<cr>'] = { a.select_drop, type = 'action', opts = { desc = 'Select Drop' } },
+  ['<cr>'] = { a.select_default, type = 'action', opts = { desc = 'Select' } },
   ['<c-s>'] = { a.select_horizontal, type = 'action', opts = { desc = 'Select Horizontal' } },
   ['<c-v>'] = { a.select_vertical, type = 'action', opts = { desc = 'Select Vertical' } },
-  ['<c-t>'] = { a.select_tab_drop, type = 'action', opts = { desc = 'Select Tab Drop' } },
+  ['<c-t>'] = { a.select_tab, type = 'action', opts = { desc = 'Select Tab' } },
   ['<c-u>'] = { a.preview_scrolling_up, type = 'action', opts = { desc = 'Preview Scroll Up' } },
   ['<c-d>'] = { a.preview_scrolling_down, type = 'action', opts = { desc = 'Preview Scroll Down' } },
   ['<c-j>'] = { a.move_selection_next, type = 'action', opts = { desc = 'Move Selection Next' } },
@@ -180,16 +178,6 @@ opts.defaults.mappings.i = {
 }
 opts.defaults.mappings.n = vim.tbl_deep_extend('error', opts.defaults.mappings.n, insert_and_normal)
 opts.defaults.mappings.i = vim.tbl_deep_extend('error', opts.defaults.mappings.i, insert_and_normal)
--- INFO:
--- See: https://github.com/nvim-telescope/telescope.nvim/issues/2940
-local special_insert_and_normal = {
-  ['<cr>'] = { a.select_default, type = 'action', opts = { desc = 'Select' } },
-  ['<c-t>'] = { a.select_tab, type = 'action', opts = { desc = 'Select Tab' } },
-}
-opts.pickers.help_tags.mappings.n = special_insert_and_normal
-opts.pickers.help_tags.mappings.i = special_insert_and_normal
-opts.pickers.man_pages.mappings.n = special_insert_and_normal
-opts.pickers.man_pages.mappings.i = special_insert_and_normal
 t.setup(opts)
 t.load_extension('fzf')
 t.load_extension('live_grep_args')
