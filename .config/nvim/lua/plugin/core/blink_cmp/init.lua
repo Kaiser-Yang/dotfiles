@@ -6,17 +6,14 @@ u.gh('saghen/blink.cmp')
 if not require('blink.cmp').library_available() then u.build_plugin('blink.cmp') end
 
 local function default_sources()
-  if vim.b.nui_completion then return { 'ui_input', 'buffer', 'dictionary' } end
-  local res = {}
-  local sql_file = vim.tbl_contains({ 'sql', 'mysql', 'plsql' }, vim.bo.filetype)
-  if sql_file then
-    if _G.loaded['vim-dadbod-completion'] then table.insert(res, 'dadbod') end
+  local res = { 'buffer', 'dictionary' }
+  if vim.b.nui_completion then
+    return { 'ui_input' }
   elseif vim.bo.filetype == 'dap-repl' then
     if _G.loaded['blink-cmp-dap'] then table.insert(res, 'dap') end
   else
-    table.insert(res, 'lsp')
+    vim.list_extend(res, { 'lsp', 'snippets', 'path' })
   end
-  vim.list_extend(res, { 'snippets', 'path', 'buffer', 'dictionary' })
   return res
 end
 
@@ -168,11 +165,6 @@ require('blink.cmp').setup({
         score_offset = -16,
         min_keyword_length = 1,
         opts = { dictionary_files = { vim.fn.stdpath('config') .. '/dict/en_dict.txt' } },
-      },
-      dadbod = {
-        name = 'Dadbod',
-        enabled = function() return _G.loaded['vim-dadbod-completion'] end,
-        module = 'vim_dadbod_completion.blink',
       },
       dap = {
         name = 'DAP',
