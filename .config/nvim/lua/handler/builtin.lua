@@ -324,6 +324,10 @@ function M.toggle_lazygit()
     vim.api.nvim_win_hide(lazygit_win)
   else
     lazygit_buf, lazygit_win = u.terminal('lazygit', lazygit_buf, floating_win_opts())
+    if lazygit_buf then
+      -- Extended keyboard protocols distinguish Ctrl-[ from Esc.
+      vim.keymap.set('t', '<C-[>', '<Esc>', { buffer = lazygit_buf, desc = 'Send Esc to Lazygit' })
+    end
     return lazygit_buf ~= nil and lazygit_win ~= nil
   end
   return true
