@@ -284,14 +284,16 @@ local function competi_test()
   return true
 end
 
-local floating_win_opts = {
-  relative = 'editor',
-  width = vim.o.columns,
-  height = vim.o.lines,
-  row = 0,
-  col = 0,
-  border = 'none',
-}
+local function floating_win_opts()
+  return {
+    relative = 'editor',
+    width = vim.o.columns,
+    height = vim.o.lines,
+    row = 0,
+    col = 0,
+    border = 'none',
+  }
+end
 function M.run_single_file()
   if competi_test() then return true end
   local filetype = vim.bo.filetype
@@ -307,7 +309,7 @@ function M.run_single_file()
     vim.notify('Unsupported filetype: ' .. vim.inspect(vim.bo.filetype), vim.log.levels.WARN, { title = 'Light Boat' })
     return false
   end
-  local buf, win = u.terminal(cmd, nil, floating_win_opts)
+  local buf, win = u.terminal(cmd, nil, floating_win_opts())
   return buf and win
 end
 
@@ -321,7 +323,7 @@ function M.toggle_lazygit()
   if lazygit_win and vim.api.nvim_win_is_valid(lazygit_win) then
     vim.api.nvim_win_hide(lazygit_win)
   else
-    lazygit_buf, lazygit_win = u.terminal('lazygit', lazygit_buf, floating_win_opts)
+    lazygit_buf, lazygit_win = u.terminal('lazygit', lazygit_buf, floating_win_opts())
     return lazygit_buf ~= nil and lazygit_win ~= nil
   end
   return true
