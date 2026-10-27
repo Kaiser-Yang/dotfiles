@@ -64,6 +64,26 @@
                   }
                 ],
                 "type": "basic"
+              },
+              {
+                "conditions": [
+                  {
+                    "bundle_identifiers": ["^com\\.github\\.wez\\.wezterm$"],
+                    "type": "frontmost_application_unless"
+                  }
+                ],
+                "type": "basic",
+                "from": {
+                  "key_code": "open_bracket",
+                  "modifiers": {
+                    "mandatory": ["left_control"]
+                  }
+                },
+                "to": [
+                  {
+                    "key_code": "escape"
+                  }
+                ]
               }
             ]
           },
@@ -125,31 +145,6 @@
                 "type": "basic"
               }
             ]
-          },
-          {
-            "description": "Map Ctrl+[ to Esc globally",
-            "manipulators": [
-              {
-                "conditions": [
-                  {
-                    "bundle_identifiers": ["^com\\.github\\.wez\\.wezterm$"],
-                    "type": "frontmost_application_unless"
-                  }
-                ],
-                "type": "basic",
-                "from": {
-                  "key_code": "open_bracket",
-                  "modifiers": {
-                    "mandatory": ["left_control"]
-                  }
-                },
-                "to": [
-                  {
-                    "key_code": "escape"
-                  }
-                ]
-              }
-            ]
           }
         ]
       },
@@ -164,6 +159,23 @@
             {
               "from": { "key_code": "left_control" },
               "to": [{ "apple_vendor_top_case_key_code": "keyboard_fn" }]
+            }
+          ]
+        },
+        {
+          "identifiers": {
+            "is_keyboard": true,
+            "product_id": 268,
+            "vendor_id": 9610
+          },
+          "simple_modifications": [
+            {
+              "from": { "key_code": "left_option" },
+              "to": [{ "key_code": "left_command" }]
+            },
+            {
+              "from": { "key_code": "left_command" },
+              "to": [{ "key_code": "left_option" }]
             }
           ]
         }
