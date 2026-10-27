@@ -1,10 +1,11 @@
 local u = require('utils')
+local loading_views = {}
 
 vim.api.nvim_create_autocmd('BufWinLeave', {
   desc = 'Save window view',
   group = _G.autocmd_group,
   callback = function(ev)
-    if vim.api.nvim_buf_get_name(ev.buf) == '' then return end
+    if vim.api.nvim_buf_get_name(ev.buf) == '' or loading_views[ev.buf] then return end
     vim.cmd('silent! mkview')
   end,
 })
@@ -14,7 +15,18 @@ vim.api.nvim_create_autocmd('BufWinEnter', {
   group = _G.autocmd_group,
   callback = function(ev)
     if vim.api.nvim_buf_get_name(ev.buf) == '' then return end
-    vim.cmd('silent! loadview')
+    local buf, win = ev.buf, vim.api.nvim_get_current_win()
+    local function load_view()
+      loading_views[buf] = nil
+      if not vim.api.nvim_win_is_valid(win) or vim.api.nvim_win_get_buf(win) ~= buf then return end
+      vim.api.nvim_win_call(win, function() vim.cmd('silent! loadview') end)
+    end
+    if vim.api.nvim_get_mode().mode:match('^i') then
+      loading_views[buf] = true
+      vim.schedule(load_view)
+    else
+      load_view()
+    end
   end,
 })
 
