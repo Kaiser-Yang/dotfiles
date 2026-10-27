@@ -1,7 +1,8 @@
 #!/usr/bin/zsh
 [[ -n "$ZSH_PROFILE" ]] && zmodload zsh/zprof
 [[ -e "/opt/homebrew/bin/brew" ]] &&
-    eval "$(/opt/homebrew/bin/brew shellenv)"
+    eval "$(/opt/homebrew/bin/brew shellenv)" &&
+    export HOMEBREW_NO_ENV_HINTS=1
 [[ -d "$HOME/.local/bin" ]] &&
     export PATH="$PATH:$HOME/.local/bin"
 command -v go &>/dev/null &&
