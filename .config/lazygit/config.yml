@@ -21,7 +21,7 @@ gui:
       - '#f9e2af'
   nerdFontsVersion: "3"
   showFileIcons: true
-  useHunkModeInStagingView: false
+  useHunkModeInDiffView: false
 keybinding:
   universal:
     confirmInEditor: [<alt+enter>]
