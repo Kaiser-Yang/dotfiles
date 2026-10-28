@@ -79,10 +79,9 @@ require('blink.cmp').setup({
         end,
         fallbacks = {},
       },
-      -- HACK:
-      -- path can not work when the leading character is not "./" or "/"
       path = {
         opts = {
+          enable_bare_relative_paths = true,
           show_hidden_files_by_default = true,
           get_cwd = function(ctx)
             local dir = vim.fn.fnamemodify(vim.fn.bufname(ctx.bufnr), ':p:h')
