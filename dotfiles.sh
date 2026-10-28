@@ -597,27 +597,44 @@ restore_one_file() {
 }
 
 update_submodules() {
-    git submodule foreach --quiet "echo \$name" | while read -r submodule; do
-        url=$(git config --file .gitmodules --get submodule."$submodule".url)
-        if [[ "$url" =~ ^git@ || "$url" =~ ^ssh:// ]]; then
-            log "Skipping submodule $submodule with ssh url: $url"
-            continue
-        fi
-        if ! git submodule update --init "$submodule"; then
-            log_error "Failed to update git submodules. Please check your git configuration."
+    if [ ! -f .gitmodules ]; then
+        return 0
+    fi
+
+    local submodule_keys config_status=0
+    submodule_keys=$(git config --file .gitmodules --name-only \
+        --get-regexp '^submodule\..*\.path$') || config_status=$?
+    if [ "$config_status" -eq 1 ]; then
+        return 0
+    elif [ "$config_status" -ne 0 ]; then
+        log_error "Failed to read .gitmodules. Please check its configuration."
+        return 1
+    fi
+
+    local submodule_key submodule_name submodule_path url
+    while IFS= read -r submodule_key; do
+        submodule_name="${submodule_key#submodule.}"
+        submodule_name="${submodule_name%.path}"
+        if ! submodule_path=$(git config --file .gitmodules --get "$submodule_key") ||
+            ! url=$(git config --file .gitmodules --get "submodule.$submodule_name.url"); then
+            log_error "Failed to read path or url for submodule $submodule_name."
             return 1
         fi
-        if [ -f "$submodule/.gitmodules" ]; then
-            origin_cwd=$(pwd)
-            echo "$submodule"
-            if ! cd "$submodule" && update_submodules; then
-                log_error "Failed to update submodule $submodule. Please check your git configuration."
-                cd "$origin_cwd" || exit 1
+        if [[ "$url" =~ ^git@ || "$url" =~ ^ssh:// ]]; then
+            log "Skipping submodule $submodule_name with ssh url: $url"
+            continue
+        fi
+        if ! git submodule update --init -- "$submodule_path"; then
+            log_error "Failed to update submodule $submodule_name at $submodule_path. Please check your git configuration."
+            return 1
+        fi
+        if [ -f "$submodule_path/.gitmodules" ]; then
+            if ! (cd -- "$submodule_path" && update_submodules); then
+                log_error "Failed to update nested submodules in $submodule_path. Please check your git configuration."
                 return 1
             fi
-            cd "$origin_cwd" || exit 1
         fi
-    done
+    done <<< "$submodule_keys"
 }
 
 find_files() {
