@@ -193,6 +193,7 @@ M.open_focus_reveal = function()
   local tree = require('nvim-tree.api').tree
   if not tree.is_visible() then
     tree.open()
+    tree.focus()
   elseif vim.bo.filetype ~= 'NvimTree' then
     tree.focus()
   else

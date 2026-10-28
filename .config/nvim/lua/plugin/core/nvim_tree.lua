@@ -107,6 +107,7 @@ require('nvim-tree').setup({
   actions = {
     file_popup = { open_win_config = { border = vim.o.winborder } },
     open_file = {
+      quit_on_open = true,
       resize_window = false,
       window_picker = {
         exclude = {
