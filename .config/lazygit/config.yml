@@ -24,4 +24,4 @@ gui:
   useHunkModeInDiffView: false
 keybinding:
   universal:
-    confirmInEditor: [<alt+enter>]
+    confirmInEditor: [<alt+enter>, <alt+ctrl+m>]
