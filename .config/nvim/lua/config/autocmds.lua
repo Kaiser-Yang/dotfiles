@@ -16,10 +16,16 @@ vim.api.nvim_create_autocmd('BufWinEnter', {
   callback = function(ev)
     if vim.api.nvim_buf_get_name(ev.buf) == '' then return end
     local buf, win = ev.buf, vim.api.nvim_get_current_win()
+    local cursor = vim.api.nvim_win_get_cursor(win)
     local function load_view()
       loading_views[buf] = nil
       if not vim.api.nvim_win_is_valid(win) or vim.api.nvim_win_get_buf(win) ~= buf then return end
-      vim.api.nvim_win_call(win, function() vim.cmd('silent! loadview') end)
+      vim.api.nvim_win_call(win, function()
+        -- Preserve jumps made while waiting for the deferred view restore.
+        local view = not vim.deep_equal(cursor, vim.api.nvim_win_get_cursor(win)) and vim.fn.winsaveview() or nil
+        vim.cmd('silent! loadview')
+        if view then vim.fn.winrestview(view) end
+      end)
     end
     if vim.api.nvim_get_mode().mode:match('^i') then
       loading_views[buf] = true
