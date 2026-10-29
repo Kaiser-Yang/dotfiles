@@ -230,6 +230,7 @@ local opts = {
   { key = 'im', mode = 'ox', desc = 'Method', handler = h.treesitter.inside_function },
 
   -- Completion
+  { key = '<c-x><c-f>', mode = 'i', desc = 'Path Completion', handler = h.completion.show_path },
   { key = '<c-s>', mode = 'is', desc = 'Toggle Signature Help', handler = h.completion.toggle_signature },
   -- INFO:
   -- By default, "<c-u>" are used to delete content before

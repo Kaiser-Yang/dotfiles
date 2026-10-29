@@ -12,7 +12,13 @@ w.setup({
   sort = { 'order', 'group', 'alphanum', 'mod' },
   keys = { scroll_down = '', scroll_up = '' },
   icons = { rules = false },
-  triggers = { { '<auto>', mode = 'nxo' }, { 'b', mode = 'n' }, { 'a', mode = 'x' }, { 'i', mode = 'x' } },
+  triggers = {
+    { '<auto>', mode = 'nxo' },
+    { '<c-x>', mode = 'i' },
+    { 'b', mode = 'n' },
+    { 'a', mode = 'x' },
+    { 'i', mode = 'x' },
+  },
   plugins = { registers = { format = function(value) return value:gsub('^%s+', ''):gsub('%s+$', ''):sub(1, 100) end } },
   -- BUG:
   -- See https://github.com/folke/which-key.nvim/issues/1033
@@ -34,6 +40,7 @@ w.setup({
   defer = function(ctx) return ctx.mode ~= 'o' end,
 })
 w.add({
+  { '<c-x>', group = 'Completion', mode = 'i' },
   { '<leader>g', icon = { icon = ' ', color = 'red' }, desc = 'Git', mode = 'nx' },
   { '<leader>x', icon = { icon = ' ', color = 'red' }, desc = 'Conflict' },
   { '<leader>xd', icon = { icon = ' ', color = 'red' }, desc = 'Diff' },

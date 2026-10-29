@@ -20,6 +20,10 @@ function M.show()
   if not _G.loaded['blink.cmp'] then return false end
   return require('blink.cmp').show()
 end
+function M.show_path()
+  if not _G.loaded['blink.cmp'] then return false end
+  return require('blink.cmp').show({ providers = { 'path' } })
+end
 function M.hide()
   if not _G.loaded['blink.cmp'] then return false end
   return require('blink.cmp').hide()
