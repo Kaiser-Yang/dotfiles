@@ -5,62 +5,11 @@ u.gh('igorlfs/nvim-dap-view')
 u.gh('mfussenegger/nvim-dap')
 u.gh('Weissle/persistent-breakpoints.nvim')
 u.gh('leoluz/nvim-dap-go')
-
-local function get_exe()
-  return coroutine.create(function(dap_run_co)
-    local default = vim.fn.getcwd() .. '/a.out'
-    local normal = nil
-    if vim.fn.expand('%:p'):find('OJProblems') then
-      default = vim.fn.expand('%:r') .. '.out'
-      normal = true
-    end
-    vim.ui.input({
-      prompt = 'Path to Executable',
-      default = default,
-      normal = normal,
-    }, function(input)
-      if vim.fn.executable(input) == 0 then input = nil end
-      coroutine.resume(dap_run_co, input)
-    end)
-  end)
-end
-
-local function get_pid()
-  return coroutine.create(function(dap_run_co)
-    vim.ui.input({
-      prompt = 'Process ID',
-    }, function(input) coroutine.resume(dap_run_co, tonumber(input)) end)
-  end)
-end
-
-local function get_arg()
-  return coroutine.create(function(dap_run_co)
-    vim.ui.input({ prompt = 'Arg' }, function(input) coroutine.resume(dap_run_co, vim.split(input or '', ' ')) end)
-  end)
-end
-
-local function get_connect()
-  return coroutine.create(function(dap_run_co)
-    vim.ui.input({
-      prompt = 'Attach to Server',
-      default = 'localhost:1234',
-    }, function(input)
-      local res = nil
-      if input then
-        local parts = vim.split(input, ':')
-        if #parts == 2 then
-          local host = parts[1]
-          local port = tonumber(parts[2])
-          if port then res = { host = host, port = port } end
-        end
-      end
-      coroutine.resume(dap_run_co, res)
-    end)
-  end)
-end
+u.gh('julianolf/nvim-dap-lldb')
 
 require('persistent-breakpoints').setup()
 require('dap-go').setup()
+require('dap-lldb').setup()
 require('dap-view.base.keymaps').quit = {
   action = '<c-w>q',
   desc = 'quit',
@@ -78,7 +27,7 @@ require('dap-view').setup({
       repl = { label = 'REPL', keymap = 'R' },
       sessions = { label = 'Session', keymap = 'K' },
     },
-    default_section = 'console',
+    default_section = 'scopes',
     controls = {
       enabled = true,
       position = 'right',
@@ -101,8 +50,8 @@ require('dap-view').setup({
     local collapsed = fc.foldclose or ''
     local expanded = fc.foldopen or ''
     return {
-      collapsed = collapsed,
-      expanded = expanded,
+      collapsed = collapsed .. ' ',
+      expanded = expanded .. ' ',
     }
   end)(),
   help = { border = vim.o.winborder },
@@ -165,70 +114,6 @@ local view = function()
   if not dap_view_visible then require('handler').dap.toggle_dap_view() end
 end
 dap.listeners.after.event_initialized.view = view
-local c_cpp_rust_configuration = {
-  {
-    name = 'Launch (codelldb)',
-    type = 'codelldb',
-    request = 'launch',
-    program = get_exe,
-    cwd = '${workspaceFolder}',
-  },
-  {
-    name = 'Launch with Arg (codelldb)',
-    type = 'codelldb',
-    request = 'launch',
-    program = get_exe,
-    args = get_arg,
-    cwd = '${workspaceFolder}',
-  },
-  {
-    name = 'Attach (codelldb)',
-    type = 'codelldb',
-    request = 'attach',
-    pid = get_pid,
-    cwd = '${workspaceFolder}',
-  },
-  -- NOTE:
-  -- For gdb, we can not input or output to terminal
-  -- https://sourceware.org/gdb/current/onlinedocs/gdb.html/Debugger-Adapter-Protocol.html#Debugger-Adapter-Protocol
-  {
-    name = 'Launch (gdb)',
-    type = 'gdb',
-    request = 'launch',
-    program = get_exe,
-    cwd = '${workspaceFolder}',
-    stopAtBeginningOfMainSubprogram = false,
-  },
-  {
-    name = 'Launch with Arg (gdb)',
-    type = 'gdb',
-    request = 'launch',
-    program = get_exe,
-    args = get_arg,
-    cwd = '${workspaceFolder}',
-    stopAtBeginningOfMainSubprogram = false,
-  },
-  {
-    name = 'Attach (gdb)',
-    type = 'gdb',
-    request = 'attach',
-    pid = get_pid,
-    cwd = '${workspaceFolder}',
-  },
-}
-dap.adapters = vim.tbl_extend('force', dap.adapters, {
-  codelldb = { type = 'executable', command = 'codelldb' },
-  gdb = {
-    type = 'executable',
-    command = 'gdb',
-    args = { '--interpreter=dap', '--eval-command', 'set print pretty on' },
-  },
-})
-dap.configurations = vim.tbl_extend('force', dap.configurations, {
-  c = c_cpp_rust_configuration,
-  cpp = c_cpp_rust_configuration,
-  rust = c_cpp_rust_configuration,
-})
 for _, buf in ipairs(vim.api.nvim_list_bufs()) do
   if u.buffer.normal(buf) then vim.api.nvim_buf_call(buf, require('persistent-breakpoints.api').load_breakpoints) end
 end

@@ -101,6 +101,10 @@
       "rev": "b4421153ead5d726603b02743ea40cf26a51ed5f",
       "src": "https://github.com/leoluz/nvim-dap-go"
     },
+    "nvim-dap-lldb": {
+      "rev": "4725dd751ac7403b9f8c748776f7d9555394675d",
+      "src": "https://github.com/julianolf/nvim-dap-lldb"
+    },
     "nvim-dap-view": {
       "rev": "b4486a6e83c45db4712849c09a76ef95b41a2133",
       "src": "https://github.com/igorlfs/nvim-dap-view"
