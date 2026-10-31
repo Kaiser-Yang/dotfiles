@@ -13,8 +13,13 @@ vim.schedule(function()
   require('plugin.core.gitsigns')
   -- Detect/guess indentation style per buffer
   require('plugin.core.guess_indent')
+  -- LSP defaults
+  require('plugin.core.lspconfig')
+  -- TODO:
   -- Global keymaps manager / layer system
   require('plugin.core.maplayer')
+  -- Install language servers, formatters, and debuggers
+  require('plugin.core.mason')
   -- File explorer
   require('plugin.core.nvim_tree')
   -- Repeat last motion with `;` and `,`

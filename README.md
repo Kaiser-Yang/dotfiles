@@ -30,6 +30,12 @@ image links with the local links. This will backup your markdown files first.
 
 ## Requirements
 
+Neovim uses Mason to install the language servers, formatters, and debuggers listed in
+`vim.g.mason_ensure_installed` in `.config/nvim/init.lua`. The installer provides their runtime
+dependencies (Go, Node.js/npm, and Python). Use `:Mason` to inspect installation status and
+`:MasonLog` for installation errors. LSP files under `after/lsp/` enable the corresponding
+servers and merge custom settings with nvim-lspconfig defaults.
+
 For markdown render working properly in `nvim`, you should install those tree-sitter parsers:
 
 - `markdown`

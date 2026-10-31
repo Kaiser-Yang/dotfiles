@@ -14,6 +14,29 @@ vim.g.treesitter_ensure_installed = {
   'python',
   'zsh',
 }
+--- @type string[]
+vim.g.mason_ensure_installed = {
+  -- LSP
+  'bash-language-server',
+  'clangd',
+  'gopls',
+  'json-lsp',
+  'lua-language-server',
+  'pyright',
+  'thriftls',
+  'typescript-language-server',
+  -- Formatters
+  'black',
+  'clang-format',
+  'goimports',
+  'isort',
+  'prettier',
+  'shfmt',
+  'stylua',
+  -- Debuggers
+  'codelldb',
+  'delve',
+}
 --- @type table<string, boolean>
 _G.loaded = {}
 --- @type integer
@@ -43,5 +66,22 @@ vim.treesitter.language.register('html', 'gotmplhtml')
 require('vim._core.ui2').enable({ msg = { targets = 'msg' } })
 require('config')
 require('plugin')
-vim.cmd.packadd('nvim.undotree')
-vim.cmd.packadd('nvim.difftool')
+vim.schedule(function()
+  -- Enable after core plugins load; Nvim merges after/lsp files with lspconfig defaults.
+  local paths = vim.fn.glob(vim.fn.stdpath('config') .. '/after/lsp/**/*.lua', true, true)
+  local servers = vim.tbl_map(function(path) return vim.fn.fnamemodify(path, ':t:r') end, paths)
+  if #servers == 0 then return end
+
+  vim.lsp.enable(servers)
+  if _G.loaded['mason.nvim'] then
+    require('mason-registry'):on(
+      'package:install:success',
+      vim.schedule_wrap(function(package)
+        if vim.tbl_contains(package.spec.categories, 'LSP') then
+          -- Retry existing buffers after a missing server finishes installing.
+          vim.lsp.enable(servers)
+        end
+      end)
+    )
+  end
+end)

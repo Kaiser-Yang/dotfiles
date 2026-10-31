@@ -227,9 +227,3 @@ require('blink.cmp.completion.list').show = function(ctx, items_by_source)
   end
   return original(ctx, items_by_source)
 end
-
--- After "blink.cmp" loads, we can enable LSP servers
-local lsp_path = vim.fn.stdpath('config') .. '/after/lsp'
-local servers = vim.fn.glob(lsp_path .. '/**/*.lua', true, true)
-servers = vim.tbl_map(function(path) return vim.fn.fnamemodify(path, ':t:r') end, servers)
-if #servers > 0 then vim.lsp.enable(servers) end

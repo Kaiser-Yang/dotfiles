@@ -59,19 +59,11 @@ REQUIRED_EXECUTABLES=(
     "delta"
     "fzf"
     "go"
-    "goimports"
     "tree-sitter"
-    "gopls"
-    "pyright"
-    "thrift-ls"
-    "vscode-json-language-server"
+    "npm"
+    "python3"
 )
 declare -A INSTALLATION_COMMANDS
-INSTALLATION_COMMANDS+=(
-    [goimports]="go install golang.org/x/tools/cmd/goimports@latest"
-    [gopls]="go install golang.org/x/tools/gopls@latest"
-    ["thrift-ls"]="go install github.com/joyme123/thrift-ls@latest"
-)
 COMMANDS_AFTER_INSTALLATION=()
 
 SUDO=$(command -v sudo)
@@ -118,7 +110,6 @@ if grep -qi '^ID=arch' /etc/os-release &>/dev/null; then
         [rg]="$SUDO pacman -Sy --noconfirm ripgrep"
         [yay]="$SUDO pacman -Sy --noconfirm base-devel && install_yay"
         [wn]="yay -Sy --noconfirm wordnet-common"
-        [rime_ls]="yay -Sy --noconfirm rime-ls"
         ["fcitx5-im"]="$SUDO pacman -Sy --noconfirm fcitx5-im"
         ["fcitx5-rime"]="$SUDO pacman -Sy --noconfirm fcitx5-rime"
         [wezterm]="$SUDO pacman -Sy --noconfirm wezterm"
@@ -127,11 +118,10 @@ if grep -qi '^ID=arch' /etc/os-release &>/dev/null; then
         [delta]="$SUDO pacman -Sy --noconfirm git-delta"
         [fzf]="$SUDO pacman -Sy --noconfirm fzf"
         [fd]="$SUDO pacman -Sy --noconfirm fd"
-        ["bash-language-server"]="$SUDO pacman -Sy --noconfirm bash-language-server"
-        ["vscode-json-language-server"]="$SUDO pacman -Sy --noconfirm vscode-json-languageserver"
-        [shfmt]="$SUDO pacman -Sy --noconfirm shfmt"
         [xremap]="yay -Sy --noconfirm xremap-kde-bin"
         [go]="$SUDO pacman -Sy --noconfirm go"
+        [npm]="$SUDO pacman -Sy --noconfirm npm"
+        [python3]="$SUDO pacman -Sy --noconfirm python"
         ["adobe-source-han-sans-cn-fonts"]="$SUDO pacman -Sy --noconfirm adobe-source-han-sans-cn-fonts && refresh_fonts_cache"
         ["adobe-source-han-serif-cn-fonts"]="$SUDO pacman -Sy --noconfirm adobe-source-han-serif-cn-fonts && refresh_fonts_cache"
         ["noto-fonts-cjk"]="$SUDO pacman -Sy --noconfirm noto-fonts-cjk && refresh_fonts_cache"
@@ -143,7 +133,6 @@ if grep -qi '^ID=arch' /etc/os-release &>/dev/null; then
         ["ttf-arphic-uming"]="$SUDO pacman -Sy --noconfirm ttf-arphic-uming && refresh_fonts_cache"
         ["ttf-jetbrains-mono-nerd"]="$SUDO pacman -Sy --noconfirm ttf-jetbrains-mono-nerd && refresh_fonts_cache"
         ["tree-sitter"]="$SUDO pacman -Sy --noconfirm tree-sitter-cli"
-        [pyright]="$SUDO pacman -Sy --noconfirm pyright"
     )
 # macOS related configurations
 elif [[ "$(uname)" == "Darwin" ]]; then
@@ -174,7 +163,6 @@ elif [[ "$(uname)" == "Darwin" ]]; then
         [zsh]="brew install zsh"
         [zoxide]="brew install zoxide"
         [rg]="brew install ripgrep"
-        [rime_ls]="brew install librime && install_rime_ls"
         [wn]="brew install wordnet"
         [wezterm]="brew install --cask wezterm"
         [squirrel]="brew install --cask squirrel"
@@ -182,10 +170,10 @@ elif [[ "$(uname)" == "Darwin" ]]; then
         [delta]="brew install git-delta"
         ["command-not-found-init"]="brew install command-not-found-init"
         [go]="brew install go"
+        [npm]="brew install node"
+        [python3]="brew install python"
         ["font-jetbrains-mono-nerd-font"]="brew install --cask font-jetbrains-mono-nerd-font"
         ["tree-sitter"]="brew install tree-sitter-cli"
-        [pyright]="brew install pyright"
-        ["vscode-json-language-server"]="brew install vscode-langservers-extracted"
     )
 fi
 
@@ -395,73 +383,6 @@ install_brew() {
         log_verbose "Home brew installed successfully."
     else
         log_verbose "Home brew is already installed."
-    fi
-}
-
-install_rime_ls() {
-    if command -v rime_ls &>/dev/null; then
-        log_verbose "rime_ls is already installed."
-        return 0
-    fi
-    log_verbose "Installing rime_ls..."
-    if ! command -v wget &>/dev/null; then
-        log_error "wget is not installed. Please install wget first."
-        return 1
-    fi
-    if ! command -v tar &>/dev/null; then
-        log_error "tar is not installed. Please install tar first."
-        return 1
-    fi
-    local RIME_LS_RELEASE_URL="https://github.com/wlh320/rime-ls/releases"
-    local RIME_LS_TAG="v0.4.3"
-    local RIME_LS_PACKAGE_NAME=""
-    local RIME_LS_TARGET=""
-    if [[ "$(uname -s)" == "Linux" ]]; then
-        if [[ "$(uname -m)" == "x86_64" ]]; then
-            RIME_LS_PACKAGE_NAME=rime-ls-$RIME_LS_TAG-x86_64-unknown-linux-gnu.tar.gz
-            RIME_LS_TARGET="rime-ls.tar.gz"
-        else
-            log_error "Unsupported architecture: $(uname -m). Only x86_64 is supported."
-            return 1
-        fi
-    elif [[ "$(uname -s)" == "Darwin" ]]; then
-        RIME_LS_PACKAGE_NAME=rime-ls-$RIME_LS_TAG-universal2-apple-darwin.tar.bz2
-        RIME_LS_TARGET="rime-ls.tar.bz2"
-    else
-        log_error "Unsupported operating system: $(uname -s)."
-        return 1
-    fi
-    local RIME_LS_TARGET_EXTENSION="${RIME_LS_TARGET##*.}"
-    local RIME_LS_URL="$RIME_LS_RELEASE_URL/download/$RIME_LS_TAG/$RIME_LS_PACKAGE_NAME"
-    log_verbose "Downloading rime_ls from $RIME_LS_URL..."
-    wget -O $RIME_LS_PACKAGE_NAME $RIME_LS_URL || {
-        log_error "Failed to download rime_ls from $RIME_LS_URL. " \
-            "Please check your internet connection or the URL."
-        return 1
-    }
-    log_verbose "Downloaded rime_ls package: $RIME_LS_PACKAGE_NAME"
-    log_verbose "Extracting rime_ls package..."
-    if [[ "$RIME_LS_TARGET_EXTENSION" == "gz" ]]; then
-        tar -xzf $RIME_LS_PACKAGE_NAME || {
-            log_error "Failed to extract rime_ls package. " \
-                "Please check the package integrity or the extraction command."
-            return 1
-        }
-    elif [[ "$RIME_LS_TARGET_EXTENSION" == "bz2" ]]; then
-        tar -xjf $RIME_LS_PACKAGE_NAME || {
-            log_error "Failed to extract rime_ls package. " \
-                "Please check the package integrity or the extraction command."
-            return 1
-        }
-    else
-        log_error "Unknown package format: $RIME_LS_TARGET. " \
-            "Please check the RIME_LS_PACKAGE_NAME variable."
-        return 1
-    fi
-    log_verbose "Extracted rime_ls package successfully."
-    if ! eval "$SUDO cp rime_ls /usr/local/bin/ && rm -rf $RIME_LS_TARGET rime_ls"; then
-        log_error "Failed to install rime_ls. Please check the installation script."
-        return 1
     fi
 }
 
