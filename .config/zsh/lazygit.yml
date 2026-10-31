@@ -1,0 +1,4 @@
+# Only loaded by the Zsh Alt-G widget.
+keybinding:
+  universal:
+    quit: [q, <ctrl+c>, <alt+g>]
