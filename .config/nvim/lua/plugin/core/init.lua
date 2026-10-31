@@ -1,6 +1,8 @@
 vim.schedule(function()
   -- Completion engine (blink)
   require('plugin.core.blink_cmp')
+  -- Indent guides (indent lines)
+  require('plugin.core.blink_indent')
   -- Auto pairs and rainbow highlighting
   require('plugin.core.blink_pairs')
   -- Code formatter

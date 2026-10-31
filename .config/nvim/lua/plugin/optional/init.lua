@@ -5,8 +5,6 @@ require('plugin.optional.session')
 vim.schedule(function()
   -- Auto tag
   require('plugin.optional.autotag')
-  -- Indent guides (indent lines)
-  require('plugin.optional.blink_indent')
   -- Color Highlight
   require('plugin.optional.color')
   -- Competitive programming test runner
