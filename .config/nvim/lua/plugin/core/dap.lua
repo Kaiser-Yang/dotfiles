@@ -10,10 +10,7 @@ u.gh('julianolf/nvim-dap-lldb')
 require('persistent-breakpoints').setup()
 require('dap-go').setup()
 require('dap-lldb').setup()
-require('dap-view.base.keymaps').quit = {
-  action = '<c-w>q',
-  desc = 'quit',
-}
+require('dap-view.base.keymaps').quit = { action = '<c-w>q', desc = 'quit' }
 require('dap-view').setup({
   winbar = {
     show = true,
