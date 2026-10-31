@@ -6,10 +6,12 @@ local function has_file_view(buf)
   return u.buffer.normal(buf) and not vim.api.nvim_buf_get_name(buf):match('^%a[%w+.-]*://')
 end
 
-vim.api.nvim_create_autocmd('BufWinLeave', {
+vim.api.nvim_create_autocmd({ 'BufWinLeave', 'BufUnload' }, {
   desc = 'Save window view',
   group = _G.autocmd_group,
   callback = function(ev)
+    -- :edit reloads the buffer without BufWinLeave; save before its folds are cleared.
+    if vim.api.nvim_get_current_buf() ~= ev.buf then return end
     if not has_file_view(ev.buf) or loading_views[ev.buf] then return end
     vim.cmd('silent! mkview')
   end,
