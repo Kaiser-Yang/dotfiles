@@ -1,11 +1,16 @@
 local u = require('utils')
 local loading_views = {}
 
+local function has_file_view(buf)
+  -- Plugins may set buftype only after opening their named buffer.
+  return u.buffer.normal(buf) and not vim.api.nvim_buf_get_name(buf):match('^%a[%w+.-]*://')
+end
+
 vim.api.nvim_create_autocmd('BufWinLeave', {
   desc = 'Save window view',
   group = _G.autocmd_group,
   callback = function(ev)
-    if vim.api.nvim_buf_get_name(ev.buf) == '' or loading_views[ev.buf] then return end
+    if not has_file_view(ev.buf) or loading_views[ev.buf] then return end
     vim.cmd('silent! mkview')
   end,
 })
@@ -14,7 +19,7 @@ vim.api.nvim_create_autocmd('BufWinEnter', {
   desc = 'Restore window view',
   group = _G.autocmd_group,
   callback = function(ev)
-    if vim.api.nvim_buf_get_name(ev.buf) == '' then return end
+    if not has_file_view(ev.buf) then return end
     local buf, win = ev.buf, vim.api.nvim_get_current_win()
     local cursor = vim.api.nvim_win_get_cursor(win)
     local function load_view()
@@ -23,7 +28,8 @@ vim.api.nvim_create_autocmd('BufWinEnter', {
       vim.api.nvim_win_call(win, function()
         -- Preserve jumps made while waiting for the deferred view restore.
         local view = not vim.deep_equal(cursor, vim.api.nvim_win_get_cursor(win)) and vim.fn.winsaveview() or nil
-        vim.cmd('silent! loadview')
+        -- View files emit SessionLoadPost, which can make plugins rebuild their windows.
+        vim.cmd('silent! noautocmd loadview')
         if view then vim.fn.winrestview(view) end
       end)
     end
