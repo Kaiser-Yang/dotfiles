@@ -60,10 +60,31 @@ local function override_ui_input()
   function UIInput:init(opts, on_done)
     local border_top_text = get_prompt_text(opts.prompt, '[Input]')
     local default_value = tostring(opts.default or '')
+    local prompt = vim.trim(opts.prompt or '')
+    local dap_startup = vim.tbl_contains({ 'Path to executable:', 'Enter args:', 'Args:', 'Build Flags:' }, prompt)
+      or vim.startswith(prompt, 'Search by process name')
+    local relative = dap_startup and 'editor' or 'cursor'
+    local position = dap_startup and { row = 1, col = '50%' } or { row = 2, col = 0 }
+    local width = math.floor(math.max(40, 1.5 * vim.api.nvim_strwidth(default_value)))
+    if not dap_startup and vim.bo.filetype == 'NvimTree' then
+      local win = vim.api.nvim_get_current_win()
+      local right_edge = vim.api.nvim_win_get_position(win)[2] + vim.api.nvim_win_get_width(win)
+      local available = vim.o.columns - right_edge - 3
+      relative = 'editor'
+      if available >= 20 then
+        local cursor = vim.api.nvim_win_get_cursor(win)
+        local row = vim.fn.screenpos(win, cursor[1], cursor[2] + 1).row - 1
+        position = { row = math.max(1, math.min(row, vim.o.lines - 4)), col = right_edge + 2 }
+        width = math.min(width, available)
+      else
+        position = { row = 1, col = '50%' }
+        width = math.min(width, math.max(1, vim.o.columns - 4))
+      end
+    end
     UIInput.super.init(self, {
-      relative = 'cursor',
-      position = { row = 2, col = 0 },
-      size = { width = math.floor(math.max(40, 1.5 * vim.api.nvim_strwidth(default_value))) },
+      relative = relative,
+      position = position,
+      size = { width = width },
       border = { style = vim.o.winborder, text = { top = border_top_text, top_align = 'left' } },
       win_options = { winhighlight = 'NormalFloat:Normal,FloatBorder:Normal' },
     }, {
@@ -112,7 +133,7 @@ local function override_ui_select()
 
     local popup_options = {
       relative = 'editor',
-      position = '50%',
+      position = { row = 1, col = '50%' },
       border = { style = 'rounded', text = { top = border_top_text, top_align = 'left' } },
       win_options = { winhighlight = 'NormalFloat:Normal,FloatBorder:Normal' },
       zindex = 999,
