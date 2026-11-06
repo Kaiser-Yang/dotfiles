@@ -94,7 +94,7 @@
     # vpn_ip                # virtual private network indicator
     # load                  # CPU load
     # disk_usage            # disk usage
-    ram                     # free RAM
+    # ram                   # free RAM
     # swap                  # used swap
     todo                    # todo items (https://github.com/todotxt/todo.txt-cli)
     timewarrior             # timewarrior tracking status (https://timewarrior.net/)
@@ -110,7 +110,7 @@
     # example               # example user-defined segment (see prompt_example function below)
   )
   if [[ -z $TMUX ]] then
-    POWERLEVEL9K_RIGHT_PROMPT_ELEMENTS+=(time battery)
+    POWERLEVEL9K_RIGHT_PROMPT_ELEMENTS+=(ram time battery)
   fi
 
   # Defines character set used by powerlevel10k. It's best to let `p10k configure` set it for you.
