@@ -78,7 +78,7 @@
       "src": "https://github.com/nvim-lualine/lualine.nvim"
     },
     "maplayer.nvim": {
-      "rev": "5ea2f2eb88b93c1644dec557568eb3cfae7f109e",
+      "rev": "613b711ef641b8e6ed8309c9d836fa929c73fb51",
       "src": "https://github.com/Kaiser-Yang/maplayer.nvim"
     },
     "markdown-preview.nvim": {

@@ -1,6 +1,8 @@
 local M = {}
 local u = require('utils')
 
+function M.backspace_count() return vim.v.count > 0 and '<Del>' or '' end
+
 local function delete_to_eow_insert()
   local orig_row, orig_col = unpack(vim.api.nvim_win_get_cursor(0))
   local bufnr = 0

@@ -8,6 +8,7 @@ local h = require('handler')
 -- stylua: ignore start
 local opts = {
   -- Builtin
+  { key = '<bs>', mode = 'nx', desc = 'Remove Count Digit', handler = h.builtin.backspace_count, expr = true, direct = true },
   { key = 'j', mode = 'nx', desc = 'Record Jump List', handler = h.builtin.jump_list_wrap('j') },
   { key = 'k', mode = 'nx', desc = 'Record Jump List', handler = h.builtin.jump_list_wrap('k') },
   { key = '<c-b>', mode = 'ci', desc = 'Left', handler = h.builtin.left },
