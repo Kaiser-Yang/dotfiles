@@ -45,6 +45,8 @@ return {
                 local prog = get_running_program(pane)
                 if prog == 'nvim' then
                     window:perform_action(act.SendKey({ key = 'v', mods = 'ALT' }), pane)
+                elseif prog == 'coco' or prog == 'traex' then
+                    window:perform_action(act.SendKey({ key = 'v', mods = 'CTRL' }), pane)
                 else
                     window:perform_action(act.PasteFrom('Clipboard'), pane)
                 end
