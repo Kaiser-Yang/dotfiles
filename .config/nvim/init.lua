@@ -1,4 +1,5 @@
 vim.loader.enable()
+--- @type number?
 vim.g.big_file_limit = 3 * 1024 * 1024 -- 3 MB
 --- @type string[]
 vim.g.winfixbuf_filetypes = { 'dap-view', 'CompetiTest' }

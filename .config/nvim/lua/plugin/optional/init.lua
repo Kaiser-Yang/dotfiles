@@ -1,7 +1,5 @@
 -- Colorscheme
 require('plugin.optional.colorscheme')
--- Session
-require('plugin.optional.session')
 vim.schedule(function()
   -- Auto tag
   require('plugin.optional.autotag')
@@ -42,3 +40,5 @@ vim.schedule(function()
   -- Easy window resizing
   require('plugin.optional.win_resizer')
 end)
+-- Session
+require('plugin.optional.session')
