@@ -1,5 +1,7 @@
 vim.loader.enable()
 vim.g.big_file_limit = 3 * 1024 * 1024 -- 3 MB
+--- @type string[]
+vim.g.winfixbuf_filetypes = { 'dap-view', 'CompetiTest' }
 vim.g.treesitter_ensure_installed = {
   'bash',
   'cpp',
@@ -37,14 +39,6 @@ vim.g.mason_ensure_installed = {
   'codelldb',
   'delve',
 }
---- @type table<string, boolean>
-_G.loaded = {}
---- @type integer
-_G.autocmd_group = vim.api.nvim_create_augroup('LightBoat', { clear = true })
---- @type string?
-_G.last_args = nil
---- @type string?
-_G.last_filename = nil
 vim.filetype.add({
   extension = {
     gotmpl = 'gotmpl',
@@ -66,22 +60,3 @@ vim.treesitter.language.register('html', 'gotmplhtml')
 require('vim._core.ui2').enable({ msg = { targets = 'msg' } })
 require('config')
 require('plugin')
-vim.schedule(function()
-  -- Enable after core plugins load; Nvim merges after/lsp files with lspconfig defaults.
-  local paths = vim.fn.glob(vim.fn.stdpath('config') .. '/after/lsp/**/*.lua', true, true)
-  local servers = vim.tbl_map(function(path) return vim.fn.fnamemodify(path, ':t:r') end, paths)
-  if #servers == 0 then return end
-
-  vim.lsp.enable(servers)
-  if _G.loaded['mason.nvim'] then
-    require('mason-registry'):on(
-      'package:install:success',
-      vim.schedule_wrap(function(package)
-        if vim.tbl_contains(package.spec.categories, 'LSP') then
-          -- Retry existing buffers after a missing server finishes installing.
-          vim.lsp.enable(servers)
-        end
-      end)
-    )
-  end
-end)

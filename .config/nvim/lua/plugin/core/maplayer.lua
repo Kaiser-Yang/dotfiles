@@ -235,66 +235,18 @@ local opts = {
   { key = '<c-s>', mode = 'is', desc = 'Toggle Signature Help', handler = h.completion.toggle_signature },
   -- INFO:
   -- By default, "<c-u>" are used to delete content before
-  {
-    key = '<c-u>',
-    mode = 'i',
-    desc = 'Scroll Documentation Up',
-    handler = h.completion.scroll_documentation_up,
-    fallback = true,
-  },
-  {
-    key = '<c-u>',
-    mode = 'i',
-    desc = 'Scroll Signature Up',
-    handler = h.completion.scroll_signature_up,
-    fallback = true,
-  },
+  { key = '<c-u>', mode = 'i', desc = 'Scroll Documentation Up', handler = h.completion.scroll_documentation_up, fallback = true },
+  { key = '<c-u>', mode = 'i', desc = 'Scroll Signature Up', handler = h.completion.scroll_signature_up, fallback = true },
   -- INFO:
   -- By default, "<c-d>" and "<c-t>" are used to delete or add indent in insert mode
-  {
-    key = '<c-d>',
-    mode = 'i',
-    desc = 'Scroll Documentation Down',
-    handler = h.completion.scroll_documentation_down,
-    expr = true,
-    fallback = true,
-  },
-  {
-    key = '<c-d>',
-    mode = 'i',
-    desc = 'Scroll Signature Down',
-    handler = h.completion.scroll_signature_down,
-    expr = true,
-    fallback = true,
-  },
-  {
-    key = '<tab>',
-    mode = 'ins',
-    desc = 'Snippet Forward',
-    handler = h.completion.snippet_forward,
-    priority = 1,
-    fallback = true,
-  },
-  {
-    key = '<s-tab>',
-    mode = 'ins',
-    desc = 'Snippet Backward',
-    handler = h.completion.snippet_backward,
-    fallback = true,
-  },
-  -- INFO:
-  -- By default <C-J> is an alias of <CR>
+  { key = '<c-d>', mode = 'i', desc = 'Scroll Documentation Down', handler = h.completion.scroll_documentation_down, expr = true, fallback = true },
+  { key = '<c-d>', mode = 'i', desc = 'Scroll Signature Down', handler = h.completion.scroll_signature_down, expr = true, fallback = true },
+  { key = '<tab>', mode = 'ins', desc = 'Snippet Forward', handler = h.completion.snippet_forward, priority = 1, fallback = true },
+  { key = '<s-tab>', mode = 'ins', desc = 'Snippet Backward', handler = h.completion.snippet_backward, fallback = true },
   { key = '<c-j>', mode = 'ci', desc = 'Select Next', handler = h.completion.select_next, fallback = true },
   -- INFO:
   -- By default, "<c-k>" is used to insert digraph, see ":help i_CTRL-K" and ":help c_CTRL-K"
-  {
-    key = '<c-k>',
-    mode = 'ci',
-    desc = 'Select Previous',
-    handler = h.completion.select_previous,
-    fallback = true,
-    priority = 1,
-  },
+  { key = '<c-k>', mode = 'ci', desc = 'Select Previous', handler = h.completion.select_previous, fallback = true, priority = 1 },
   -- INFO:
   -- By default "<c-y>" is used to insert content above the cursor
   { key = '<c-y>', mode = 'ci', desc = 'Accept', handler = h.completion.accept, fallback = true },

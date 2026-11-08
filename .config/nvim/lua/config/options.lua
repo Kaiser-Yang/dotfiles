@@ -18,7 +18,6 @@ vim.opt.listchars = { tab = '» ', trail = '·', lead = '·', nbsp = '␣' }
 vim.o.ignorecase = true
 vim.o.smartcase = true
 vim.o.foldlevel = 99999
-vim.opt.foldopen:remove('mark')
 vim.o.foldcolumn = '1'
 vim.o.linebreak = true
 vim.opt.fillchars = {

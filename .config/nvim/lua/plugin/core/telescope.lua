@@ -1,4 +1,5 @@
 local u = require('utils')
+local autocmd_group = vim.api.nvim_create_augroup('LightBoatTelescope', { clear = true })
 u.gh('nvim-lua/plenary.nvim')
 u.gh('nvim-telescope/telescope-live-grep-args.nvim')
 u.gh('nvim-telescope/telescope-fzf-native.nvim')
@@ -182,3 +183,11 @@ t.setup(opts)
 t.load_extension('fzf')
 t.load_extension('live_grep_args')
 require('telescope-all-recent').setup({ scoring = { boost_factor = 0.00001 } })
+--- @type string?
+_G.last_args = nil
+vim.api.nvim_create_autocmd('User', {
+  desc = 'Set wrap for telescope',
+  group = autocmd_group,
+  pattern = 'TelescopePreviewerLoaded',
+  callback = function() vim.wo.wrap = true end,
+})

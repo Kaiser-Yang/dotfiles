@@ -1,4 +1,5 @@
 local u = require('utils')
+local autocmd_group = vim.api.nvim_create_augroup('LightBoatNvimTree', { clear = true })
 u.gh('nvim-tree/nvim-web-devicons')
 u.gh('nvim-tree/nvim-tree.lua')
 require('nvim-tree').setup({
@@ -117,4 +118,70 @@ require('nvim-tree').setup({
       },
     },
   },
+})
+
+vim.api.nvim_create_autocmd('WinNew', {
+  desc = 'Resize nvim-tree when there is only nvim-tree',
+  group = autocmd_group,
+  callback = function()
+    if not _G.loaded['nvim-tree.lua'] then return end
+    local tree = require('nvim-tree.api').tree
+    if vim.bo[vim.api.nvim_get_current_buf()].filetype ~= 'NvimTree' or not tree.is_visible() then return end
+    local normal_win_count = 0
+    for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+      if vim.api.nvim_win_is_valid(win) and vim.api.nvim_win_get_config(win).relative == '' then
+        normal_win_count = normal_win_count + 1
+      end
+    end
+    if normal_win_count == 2 then vim.cmd('NvimTreeResize 35') end
+  end,
+})
+
+--- @type string?
+_G.last_filename = nil
+vim.api.nvim_create_autocmd('BufEnter', {
+  desc = "Record last file's name",
+  group = autocmd_group,
+  callback = function()
+    if vim.bo.filetype == 'NvimTree' or vim.api.nvim_buf_get_name(0) == '' then return end
+    _G.last_filename = vim.api.nvim_buf_get_name(0)
+  end,
+})
+
+vim.api.nvim_create_autocmd('QuitPre', {
+  desc = 'Quit when there is only nvim-tree',
+  group = autocmd_group,
+  callback = function()
+    if not _G.loaded['nvim-tree.lua'] then return end
+
+    local tree = require('nvim-tree.api').tree
+    if not tree.is_visible() then return end
+
+    local winCount = 0
+    local lastWinId
+    for _, winId in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+      if vim.api.nvim_win_get_config(winId).focusable then
+        local buf = vim.api.nvim_win_get_buf(winId)
+        if vim.bo[buf].filetype ~= 'NvimTree' then
+          lastWinId = winId
+          winCount = winCount + 1
+        end
+      end
+    end
+
+    if winCount == 1 and lastWinId == vim.api.nvim_get_current_win() then
+      local treeWidth = vim.api.nvim_win_get_width(tree.winid())
+      tree.close()
+      -- Reopen the tree if quitting leaves the original window open.
+      vim.schedule(function()
+        if vim.v.exiting ~= vim.NIL or not vim.api.nvim_win_is_valid(lastWinId) then return end
+        vim.api.nvim_win_call(lastWinId, function()
+          if not tree.is_visible() then
+            tree.open()
+            vim.api.nvim_win_set_width(tree.winid(), treeWidth)
+          end
+        end)
+      end)
+    end
+  end,
 })

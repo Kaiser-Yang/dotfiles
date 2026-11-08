@@ -1,4 +1,5 @@
 local u = require('utils')
+local autocmd_group = vim.api.nvim_create_augroup('LightBoatDap', { clear = true })
 u.gh('nvim-lua/plenary.nvim')
 u.gh('mayromr/blink-cmp-dap')
 u.gh('igorlfs/nvim-dap-view')
@@ -114,3 +115,12 @@ dap.listeners.after.event_initialized.view = view
 for _, buf in ipairs(vim.api.nvim_list_bufs()) do
   if u.buffer.normal(buf) then vim.api.nvim_buf_call(buf, require('persistent-breakpoints.api').load_breakpoints) end
 end
+
+vim.api.nvim_create_autocmd('BufReadPost', {
+  desc = 'Load persistent breakpoints for files',
+  group = autocmd_group,
+  callback = function(ev)
+    if not u.buffer.normal(ev.buf) or not _G.loaded['persistent-breakpoints.nvim'] then return end
+    require('persistent-breakpoints.api').load_breakpoints()
+  end,
+})

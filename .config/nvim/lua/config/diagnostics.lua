@@ -1,4 +1,5 @@
 local sev = vim.diagnostic.severity
+local autocmd_group = vim.api.nvim_create_augroup('LightBoatDiagnostics', { clear = true })
 vim.diagnostic.config({
   jump = {
     on_jump = function(diagnostic, bufnr)
@@ -16,4 +17,10 @@ vim.diagnostic.config({
       [sev.HINT] = '',
     },
   },
+})
+
+vim.api.nvim_create_autocmd({ 'InsertEnter', 'InsertLeave' }, {
+  group = autocmd_group,
+  desc = 'Enable/diable diagnostic',
+  callback = function(ev) vim.diagnostic.enable(ev.event == 'InsertLeave', { bufnr = ev.buf }) end,
 })
