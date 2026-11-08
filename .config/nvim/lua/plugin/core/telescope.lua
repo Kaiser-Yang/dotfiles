@@ -1,5 +1,6 @@
 local u = require('utils')
 local autocmd_group = vim.api.nvim_create_augroup('LightBoatTelescope', { clear = true })
+u.gh('nvim-tree/nvim-web-devicons')
 u.gh('nvim-lua/plenary.nvim')
 u.gh('nvim-telescope/telescope-live-grep-args.nvim')
 u.gh('nvim-telescope/telescope-fzf-native.nvim')
