@@ -2,7 +2,7 @@ local M = {}
 local u = require('utils')
 
 local function previous_todo()
-  if not _G.loaded['todo-comments.nvim'] then return false end
+  if not u.plugin.has('todo-comments.nvim') then return false end
   local cnt1 = vim.v.count1
   if vim.fn.mode('1') == 'n' then vim.cmd("normal! m'") end
   for _ = 1, cnt1 do
@@ -14,7 +14,7 @@ end
 local function flash_wrap(key)
   return function()
     local mode = vim.fn.mode('1')
-    if not _G.loaded['flash.nvim'] or not u.enabled('flash') or vim.v.count > 0 then
+    if not u.enabled('flash') or vim.v.count > 0 or not u.plugin.has('flash.nvim') then
       local op = vim.v.operator
       return '<esc>' .. u.get_cnt_prefix() .. (mode:find('no') and op or '') .. key
     end
@@ -74,7 +74,7 @@ local function jump_to_prompt(ns, win, buf, count)
   end
 end
 local function next_todo()
-  if not _G.loaded['todo-comments.nvim'] then return false end
+  if not u.plugin.has('todo-comments.nvim') then return false end
   local cnt1 = vim.v.count1
   if vim.fn.mode('1') == 'n' then vim.cmd("normal! m'") end
   for _ = 1, cnt1 do
@@ -123,7 +123,7 @@ local function next_misspelled() return u.get_cnt_prefix() .. ']s' end
 --- @param direction 'next'|'previous'
 --- @param position 'start'|'end'
 local function go_to(direction, position, query_string, query_group)
-  if not _G.loaded['nvim-treesitter-textobjects'] then return false end
+  if not u.plugin.has('nvim-treesitter-textobjects') then return false end
   require('nvim-treesitter-textobjects.move')['goto_' .. direction .. '_' .. position](query_string, query_group)
   return true
 end
@@ -168,7 +168,7 @@ local function previous_call_end() return go_to('previous', 'end', '@call.outer'
 -- BUG:
 -- https://github.com/saghen/blink.indent/issues/46
 local function indent_goto(direction)
-  if not _G.loaded['blink.indent'] then return false end
+  if not u.plugin.has('blink.indent') then return false end
   local add_to_jumplist = vim.fn.mode('1') == 'n'
   require('blink.indent.motion').operator(direction, add_to_jumplist)()
   return true
@@ -177,7 +177,7 @@ local function indent_top() return indent_goto('top') end
 local function indent_bottom() return indent_goto('bottom') end
 
 local previous_conflict = function()
-  if not _G.loaded['resolve.nvim'] then return false end
+  if not u.plugin.has('resolve.nvim') then return false end
   local cnt1 = vim.v.count1
   if vim.fn.mode('1') == 'n' then vim.cmd("normal! m'") end
   for _ = 1, cnt1 do
@@ -186,7 +186,7 @@ local previous_conflict = function()
   return true
 end
 local next_conflict = function()
-  if not _G.loaded['resolve.nvim'] then return false end
+  if not u.plugin.has('resolve.nvim') then return false end
   local cnt1 = vim.v.count1
   if vim.fn.mode('1') == 'n' then vim.cmd("normal! m'") end
   for _ = 1, cnt1 do
@@ -196,12 +196,12 @@ local next_conflict = function()
 end
 
 local previous_hunk = function()
-  if not _G.loaded['gitsigns.nvim'] then return false end
+  if not u.plugin.has('gitsigns.nvim') then return false end
   require('gitsigns').nav_hunk('prev')
   return true
 end
 local next_hunk = function()
-  if not _G.loaded['gitsigns.nvim'] then return false end
+  if not u.plugin.has('gitsigns.nvim') then return false end
   require('gitsigns').nav_hunk('next')
   return true
 end
@@ -257,7 +257,7 @@ local function tabnext()
 end
 
 function M.nvim_tree_previous_git()
-  if not _G.loaded['nvim-tree.lua'] then return false end
+  if not u.plugin.has('nvim-tree.lua') then return false end
   if vim.fn.mode('1') == 'n' then vim.cmd("normal! m'") end
   return u.ensure_repmove(
     require('nvim-tree.api').node.navigate.git.prev_recursive,
@@ -268,7 +268,7 @@ function M.nvim_tree_previous_git()
   )[1]()
 end
 function M.nvim_tree_next_git()
-  if not _G.loaded['nvim-tree.lua'] then return false end
+  if not u.plugin.has('nvim-tree.lua') then return false end
   if vim.fn.mode('1') == 'n' then vim.cmd("normal! m'") end
   return u.ensure_repmove(
     require('nvim-tree.api').node.navigate.git.prev_recursive,
@@ -279,7 +279,7 @@ function M.nvim_tree_next_git()
   )[2]()
 end
 function M.nvim_tree_previous_diagnostic()
-  if not _G.loaded['nvim-tree.lua'] then return false end
+  if not u.plugin.has('nvim-tree.lua') then return false end
   if vim.fn.mode('1') == 'n' then vim.cmd("normal! m'") end
   return u.ensure_repmove(
     require('nvim-tree.api').node.navigate.diagnostics.prev_recursive,
@@ -290,7 +290,7 @@ function M.nvim_tree_previous_diagnostic()
   )[1]()
 end
 function M.nvim_tree_next_diagnostic()
-  if not _G.loaded['nvim-tree.lua'] then return false end
+  if not u.plugin.has('nvim-tree.lua') then return false end
   if vim.fn.mode('1') == 'n' then vim.cmd("normal! m'") end
   return u.ensure_repmove(
     require('nvim-tree.api').node.navigate.diagnostics.prev_recursive,
@@ -340,14 +340,14 @@ function M.indent_top() return u.ensure_repmove(indent_top, indent_bottom)[1]() 
 function M.indent_bottom() return u.ensure_repmove(indent_top, indent_bottom)[2]() end
 
 function M.comma()
-  if not _G.loaded['repmove.nvim'] then
+  if not u.plugin.has('repmove.nvim') then
     return ','
   else
     return require('repmove').comma()
   end
 end
 function M.semicolon()
-  if not _G.loaded['repmove.nvim'] then
+  if not u.plugin.has('repmove.nvim') then
     return ';'
   else
     return require('repmove').semicolon()
@@ -427,7 +427,7 @@ function M.grug_open_next() return u.ensure_repmove(grug_open_previous, grug_ope
 function M.grug_open_previous() return u.ensure_repmove(grug_open_previous, grug_open_next, nil, nil, 'grug-far')[1]() end
 function M.select_tab()
   if #vim.api.nvim_list_tabpages() == 1 then return false end
-  local ignored = vim.v.count == 0 and _G.loaded['tabby.nvim']
+  local ignored = vim.v.count == 0 and u.plugin.has('tabby.nvim')
   if ignored then require('tabby.feature.tab_jumper').start() end
   u.ensure_repmove(tabprevious, function()
     if ignored then

@@ -78,7 +78,7 @@ end
 function M.auto_pair_wrap(key)
   return function()
     local keycode = vim.keycode(key)
-    if not _G.loaded['blink.pairs'] or not require('blink.pairs.mappings').is_enabled() then
+    if vim.bo.buftype ~= '' or not u.plugin.has('blink.pairs') or not require('blink.pairs.mappings').is_enabled() then
       return keycode ~= vim.keycode('<m-tab>') and key or false
     end
     return blink_pairs(keycode)
@@ -86,18 +86,21 @@ function M.auto_pair_wrap(key)
 end
 
 function M.surround_visual()
-  if not _G.loaded['nvim-surround'] then return false end
+  if not u.plugin.has('nvim-surround') then return false end
+  require('nvim-surround')
   return '<plug>(nvim-surround-visual)'
 end
 
 function M.surround_visual_line()
-  if not _G.loaded['nvim-surround'] then return false end
+  if not u.plugin.has('nvim-surround') then return false end
+  require('nvim-surround')
   return '<plug>(nvim-surround-visual-line)'
 end
 
 function M.hack_wrap(suffix)
   return function()
-    if not _G.loaded['nvim-surround'] then return false end
+    if not u.plugin.has('nvim-surround') then return false end
+    require('nvim-surround')
     return hack(suffix)
   end
 end

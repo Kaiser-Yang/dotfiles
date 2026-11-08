@@ -5,6 +5,23 @@ local live_grep_ivy
 local find_word_ivy
 local find_file_dropdown
 
+function M.lsp_attach_mappings()
+  require('telescope.actions.set').edit:enhance({
+    post = function()
+      local win, buf = vim.api.nvim_get_current_win(), vim.api.nvim_get_current_buf()
+      if vim.bo[buf].buftype ~= '' then return end
+      local cursor = vim.api.nvim_win_get_cursor(win)
+      -- Run after deferred view restoration and Telescope's fold update.
+      vim.schedule(function()
+        if not vim.api.nvim_win_is_valid(win) or vim.api.nvim_win_get_buf(win) ~= buf then return end
+        if not vim.deep_equal(cursor, vim.api.nvim_win_get_cursor(win)) then return end
+        vim.api.nvim_win_call(win, function() vim.cmd('normal! zvzt') end)
+      end)
+    end,
+  })
+  return true
+end
+
 local function find_closing_quote(s, q)
   q = q or '"'
   local n = #s
@@ -137,12 +154,14 @@ function M.toggle_find_file(buffer)
 end
 
 function M.find_file(opts)
-  if not _G.loaded['telescope.nvim'] then return false end
+  if not u.plugin.has('telescope.nvim') then return false end
   find_file_dropdown = true
   find_word_ivy = nil
   live_grep_ivy = nil
   opts = vim.tbl_deep_extend('force', {
     previewer = false,
+    -- rg already returns relative paths; avoid resolving cwd for every displayed entry.
+    path_display = { 'absolute', 'truncate' },
     layout_config = { anchor = 'N', anchor_padding = 0 },
   }, opts or {})
   opts = require('telescope.themes').get_dropdown(opts)
@@ -151,14 +170,14 @@ function M.find_file(opts)
 end
 
 local function live_grep(opts)
-  if _G.loaded['telescope-live-grep-args.nvim'] then
+  if u.plugin.has('telescope-live-grep-args.nvim') then
     require('telescope').extensions.live_grep_args.live_grep_args(opts)
   else
     require('telescope.builtin').live_grep(opts)
   end
 end
 function M.toggle_live_grep(buffer)
-  if not _G.loaded['telescope.nvim'] then return false end
+  if not u.plugin.has('telescope.nvim') then return false end
   local input = require('telescope.actions.state').get_current_line()
   local opts = { default_text = input }
   require('telescope.actions').close(buffer)
@@ -174,7 +193,7 @@ function M.toggle_live_grep(buffer)
 end
 
 function M.live_grep(opts)
-  if not _G.loaded['telescope.nvim'] then return false end
+  if not u.plugin.has('telescope.nvim') then return false end
   live_grep_ivy = true
   find_word_ivy = nil
   find_file_dropdown = nil
@@ -187,13 +206,13 @@ function M.live_grep(opts)
 end
 
 function M.auto_commands()
-  if not _G.loaded['telescope.nvim'] then return false end
+  if not u.plugin.has('telescope.nvim') then return false end
   require('telescope.builtin').autocommands()
   return true
 end
 
 function M.find_word(opts)
-  if not _G.loaded['telescope.nvim'] then return false end
+  if not u.plugin.has('telescope.nvim') then return false end
   find_word_ivy = true
   live_grep_ivy = nil
   find_file_dropdown = nil
@@ -206,7 +225,7 @@ function M.find_word(opts)
 end
 
 function M.toggle_find_word(buffer)
-  if not _G.loaded['telescope.nvim'] then return false end
+  if not u.plugin.has('telescope.nvim') then return false end
   local input = get_input(buffer)
   local opts = { default_text = input }
   require('telescope.actions').close(buffer)
@@ -222,118 +241,118 @@ function M.toggle_find_word(buffer)
 end
 
 function M.help_tags()
-  if not _G.loaded['telescope.nvim'] then return false end
+  if not u.plugin.has('telescope.nvim') then return false end
   require('telescope.builtin').help_tags()
   return true
 end
 
 function M.registers()
-  if not _G.loaded['telescope.nvim'] then return false end
+  if not u.plugin.has('telescope.nvim') then return false end
   require('telescope.builtin').registers()
   return true
 end
 
 function M.resume()
-  if not _G.loaded['telescope.nvim'] then return false end
+  if not u.plugin.has('telescope.nvim') then return false end
   require('telescope.builtin').resume()
   return true
 end
 
 function M.buffers()
-  if not _G.loaded['telescope.nvim'] then return false end
+  if not u.plugin.has('telescope.nvim') then return false end
   require('telescope.builtin').buffers()
   return true
 end
 
 function M.diagnostics()
-  if not _G.loaded['telescope.nvim'] then return false end
+  if not u.plugin.has('telescope.nvim') then return false end
   require('telescope.builtin').diagnostics()
   return true
 end
 
 function M.git_status()
-  if not _G.loaded['telescope.nvim'] then return false end
+  if not u.plugin.has('telescope.nvim') then return false end
   require('telescope.builtin').git_status()
   return true
 end
 
 function M.qflist()
-  if not _G.loaded['telescope.nvim'] then return false end
+  if not u.plugin.has('telescope.nvim') then return false end
   require('telescope.builtin').quickfix()
   return true
 end
 
 function M.loclist()
-  if not _G.loaded['telescope.nvim'] then return false end
+  if not u.plugin.has('telescope.nvim') then return false end
   require('telescope.builtin').loclist()
   return true
 end
 
 function M.highlights()
-  if not _G.loaded['telescope.nvim'] then return false end
+  if not u.plugin.has('telescope.nvim') then return false end
   require('telescope.builtin').highlights()
   return true
 end
 
 function M.keymaps()
-  if not _G.loaded['telescope.nvim'] then return false end
+  if not u.plugin.has('telescope.nvim') then return false end
   require('telescope.builtin').keymaps()
   return true
 end
 
 function M.marks()
-  if not _G.loaded['telescope.nvim'] then return false end
+  if not u.plugin.has('telescope.nvim') then return false end
   require('telescope.builtin').marks()
   return true
 end
 
 function M.man_pages()
-  if not _G.loaded['telescope.nvim'] then return false end
+  if not u.plugin.has('telescope.nvim') then return false end
   require('telescope.builtin').man_pages()
   return true
 end
 
 function M.pickers()
-  if not _G.loaded['telescope.nvim'] then return false end
+  if not u.plugin.has('telescope.nvim') then return false end
   require('telescope.builtin').builtin()
   return true
 end
 
 function M.oldfiles()
-  if not _G.loaded['telescope.nvim'] then return false end
+  if not u.plugin.has('telescope.nvim') then return false end
   require('telescope.builtin').oldfiles()
   return true
 end
 
 function M.todo()
-  if not _G.loaded['telescope.nvim'] or not _G.loaded['todo-comments.nvim'] then return false end
+  if not u.plugin.has('telescope.nvim') or not u.plugin.has('todo-comments.nvim') then return false end
   require('telescope').extensions['todo-comments'].todo()
   return true
 end
 
 function M.current_buffer_fuzzy_find()
-  if not _G.loaded['telescope.nvim'] then return false end
+  if not u.plugin.has('telescope.nvim') then return false end
   require('telescope.builtin').current_buffer_fuzzy_find()
   return true
 end
 
-local l_dir = vim.fn.fnameescape(u.plugin_path())
+local l_dir = vim.fn.fnameescape(u.plugin.path())
 local c_dir = vim.fn.fnameescape(vim.fn.stdpath('config'))
 M.live_grep_config = function()
-  if not _G.loaded['telescope.nvim'] then return false end
+  if not u.plugin.has('telescope.nvim') then return false end
   M.live_grep({ cwd = c_dir })
   return true
 end
 
 M.live_grep_plugin = function()
-  if not _G.loaded['telescope.nvim'] then return false end
+  if not u.plugin.has('telescope.nvim') then return false end
   M.live_grep({ cwd = l_dir })
   return true
 end
 
 function M.live_grep_root()
   local root = vim.fs.root(vim.fn.expand('%:p'), { '.git' })
-  if not root or not _G.loaded['telescope.nvim'] then return false end
+  if not root or not u.plugin.has('telescope.nvim') then return false end
   M.live_grep({ cwd = root })
   return true
 end
@@ -349,7 +368,7 @@ function M.find_file_root()
 end
 
 function M.live_grep_open_file()
-  if not _G.loaded['telescope.nvim'] then return false end
+  if not u.plugin.has('telescope.nvim') then return false end
   require('telescope.builtin').live_grep({
     grep_open_files = true,
     prompt_title = 'Live Grep (Open Files)',
@@ -358,7 +377,7 @@ function M.live_grep_open_file()
 end
 
 function M.search_session()
-  if not _G.loaded['auto-session'] or not _G.loaded['telescope.nvim'] then return false end
+  if not u.plugin.has('auto-session') or not u.plugin.has('telescope.nvim') then return false end
   require('telescope').extensions['session-lens'].search_session()
   return true
 end

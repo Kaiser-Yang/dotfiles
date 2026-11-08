@@ -1,3 +1,4 @@
+local u = require('utils')
 local M = {}
 
 local function expand(input)
@@ -28,7 +29,7 @@ M.image = expand_wrap('![$1](${2:path}) $0')
 M.bold_and_italic = expand_wrap('***${1:bold and italic}*** $0')
 
 function M.toggle_render_markdown()
-  if vim.bo.filetype ~= 'markdown' or not _G.loaded['render-markdown.nvim'] then return false end
+  if vim.bo.filetype ~= 'markdown' or not u.plugin.has('render-markdown.nvim') then return false end
   vim.cmd('RenderMarkdown buf_toggle')
   return true
 end

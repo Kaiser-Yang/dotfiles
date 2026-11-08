@@ -1,88 +1,87 @@
---- @type table<string, boolean>
-_G.loaded = {}
-local u = require('utils')
-local autocmd_group = vim.api.nvim_create_augroup('LightBoatPlugin', { clear = true })
+vim.pack.add({ 'https://github.com/zuqini/zpack.nvim' }, { confirm = false })
 
-vim.api.nvim_create_autocmd('PackChanged', {
-  desc = 'Build plugins when changed',
-  group = autocmd_group,
-  callback = function(ev)
-    local name, kind = ev.data.spec.name, ev.data.kind
-    if name ~= 'nvim-treesitter' or kind == 'update' then
-      if not ev.data.active then vim.cmd.packadd(name) end
-      u.build_plugin(name)
-    end
-  end,
+require('zpack').setup({
+  spec = { require('plugin.core'), require('plugin.optional') },
+  defaults = { confirm = false, lazy = true },
 })
 
-local function pack_command_handler(method, args)
-  local plugins = {}
-  if args.args and args.args ~= '' then
-    plugins = vim.split(args.args, '%s+', { trimempty = true })
-  else
-    plugins = vim.tbl_keys(_G.loaded)
-  end
-  local opts = args.bang and { force = true } or {}
-  if method == 'update' then
-    vim.pack.update(plugins, opts)
-  elseif method == 'del' then
-    vim.pack.del(plugins, opts)
-  end
+local function limited(values, limit)
+  if #values <= limit then return table.concat(values, ',') end
+  local visible = vim.list_slice(values, 1, limit)
+  visible[#visible + 1] = ('+%d'):format(#values - limit)
+  return table.concat(visible, ',')
 end
 
-local function pack_complete(_, CmdLine)
-  local all_plugins = vim.tbl_keys(_G.loaded)
-  local used = {}
-  local after_cmd = CmdLine:gsub('^%S+%s*', '')
-  for _, token in ipairs(vim.split(after_cmd, '%s+', { trimempty = true })) do
-    used[token] = true
+local function short_value(value, kind)
+  if value == nil or value == false then return nil end
+  if type(value) == 'function' then return '<fn>' end
+  if type(value) == 'string' then return value end
+  if type(value) ~= 'table' then return tostring(value) end
+  if value.event ~= nil then return short_value(value.event, kind) end
+  if kind == 'keys' and type(value[1]) == 'string' and value[2] ~= nil then return value[1] end
+
+  local values = {}
+  for _, item in ipairs(value) do
+    values[#values + 1] = short_value(item, kind) or '<table>'
   end
-  local candidates = {}
-  for _, plugin in ipairs(all_plugins) do
-    if not used[plugin] then table.insert(candidates, plugin) end
-  end
-  return candidates
+  return #values > 0 and limited(values, 3) or '<table>'
 end
 
-local command = {
-  BuildPlugin = {
-    callback = function(args)
-      local list = nil
-      if args.args ~= '' then
-        list = vim.split(args.args, '%s+', { trimempty = true })
-        if #list == 0 then list = nil end
-      end
-      u.build_plugin(list)
-    end,
-    opts = {
-      nargs = '?',
-      bar = true,
-      complete = function(_, CmdLine, CursorPos)
-        local items = u.builders()
-        local used = {}
-        for _, token in ipairs(vim.split(CmdLine:sub(1, CursorPos), '%s+', { trimempty = true })) do
-          used[token] = true
-        end
-        return vim.tbl_filter(function(item) return not used[item] end, items)
-      end,
-    },
-  },
-  -- INFO:
-  -- This should be removed in nvim-0.13
-  PackUpdate = {
-    callback = function(args) pack_command_handler('update', args) end,
-    opts = { nargs = '*', bang = true, bar = true, complete = pack_complete },
-  },
-  -- INFO:
-  -- This should be removed in nvim-0.13
-  PackDel = {
-    callback = function(args) pack_command_handler('del', args) end,
-    opts = { nargs = '*', bang = true, bar = true, complete = pack_complete },
-  },
-}
-for name, c in pairs(command) do
-  vim.api.nvim_create_user_command(name, c.callback, c.opts)
+local function plugin_name_from_src(state, src)
+  local entry = state.spec_registry[src]
+  if entry and entry.plugin and entry.plugin.spec then return entry.plugin.spec.name end
+  return src:match('/([^/]+)%.git$') or src:match('/([^/]+)$') or src
 end
 
-require('plugin.core')
-require('plugin.optional')
+local function trigger_reason(plugin)
+  local state = require('zpack.state')
+  local entry = state.spec_registry[plugin.src]
+  local spec = entry and entry.merged_spec
+  if not spec then return plugin.lazy and 'lazy' or 'startup' end
+  if entry.cond_result == false then return 'cond=false' end
+
+  local parts = {}
+  if not plugin.lazy then
+    parts[#parts + 1] = spec.lazy == false and 'startup(lazy=false)' or 'startup'
+  end
+  for _, kind in ipairs({ 'event', 'ft', 'cmd', 'keys' }) do
+    local value = short_value(spec[kind], kind)
+    if value then parts[#parts + 1] = kind .. '=' .. value end
+  end
+  if spec.cond ~= nil then
+    parts[#parts + 1] = type(spec.cond) == 'function' and 'cond=<fn>' or 'cond'
+  end
+
+  local parents = {}
+  for parent_src in pairs(state.reverse_dependency_graph[plugin.src] or {}) do
+    parents[#parents + 1] = plugin_name_from_src(state, parent_src)
+  end
+  table.sort(parents)
+  if #parents > 0 then parts[#parts + 1] = 'dep-of=' .. limited(parents, 2) end
+
+  return #parts > 0 and table.concat(parts, '; ') or (plugin.lazy and 'module/manual' or 'startup')
+end
+
+vim.api.nvim_create_user_command('PluginStatus', function()
+  local plugins = require('zpack').get_plugins()
+  local status_order = { loaded = 1, loading = 2, pending = 3, installing = 4, disabled = 5 }
+  table.sort(plugins, function(a, b)
+    local a_order, b_order = status_order[a.status] or 99, status_order[b.status] or 99
+    if a_order ~= b_order then return a_order < b_order end
+    return a.name < b.name
+  end)
+
+  local lines = {
+    string.format('%-34s %-10s %-5s %s', 'Plugin', 'Status', 'Lazy', 'Trigger'),
+  }
+  for _, plugin in ipairs(plugins) do
+    lines[#lines + 1] = string.format(
+      '%-34s %-10s %-5s %s',
+      plugin.name,
+      plugin.status,
+      plugin.lazy and 'yes' or 'no',
+      trigger_reason(plugin)
+    )
+  end
+  vim.api.nvim_echo({ { table.concat(lines, '\n') } }, true, {})
+end, { desc = 'Show zpack plugin status, with loaded plugins first' })

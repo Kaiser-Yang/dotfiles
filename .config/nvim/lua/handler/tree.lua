@@ -1,7 +1,8 @@
+local u = require('utils')
 local M = {}
 
 local function do_operation(opts)
-  if not _G.loaded['nvim-tree.lua'] then return false end
+  if not u.plugin.has('nvim-tree.lua') then return false end
   local mode = vim.api.nvim_get_mode().mode
   local api = require('nvim-tree.api')
   local utils = require('nvim-tree.utils')
@@ -117,7 +118,7 @@ M.move = function()
 end
 
 M.collapse_or_go_to_parent = function()
-  if not _G.loaded['nvim-tree.lua'] then return false end
+  if not u.plugin.has('nvim-tree.lua') then return false end
   local api = require('nvim-tree.api')
   local node = api.tree.get_node_under_cursor()
   if node == nil or node.parent == nil then return false end
@@ -129,7 +130,7 @@ M.collapse_or_go_to_parent = function()
 end
 
 M.copy_node_information = function()
-  if not _G.loaded['nvim-tree.lua'] then return false end
+  if not u.plugin.has('nvim-tree.lua') then return false end
   local api = require('nvim-tree.api')
   local node = api.tree.get_node_under_cursor()
   if node == nil then return false end
@@ -163,7 +164,7 @@ M.copy_node_information = function()
 end
 
 M.cd_or_open = function(node)
-  if not _G.loaded['nvim-tree.lua'] then return false end
+  if not u.plugin.has('nvim-tree.lua') then return false end
   local api = require('nvim-tree.api')
   node = node or api.tree.get_node_under_cursor()
   if node == nil then return false end
@@ -178,7 +179,7 @@ M.cd_or_open = function(node)
 end
 
 M.cd_parent_directory = function(node)
-  if not _G.loaded['nvim-tree.lua'] then return false end
+  if not u.plugin.has('nvim-tree.lua') then return false end
   local api = require('nvim-tree.api')
   node = node or api.tree.get_node_under_cursor()
   if node == nil then return false end
@@ -189,7 +190,7 @@ M.cd_parent_directory = function(node)
 end
 
 M.open_focus_reveal = function()
-  if not _G.loaded['nvim-tree.lua'] then return false end
+  if not u.plugin.has('nvim-tree.lua') then return false end
   local tree = require('nvim-tree.api').tree
   if not tree.is_visible() then
     tree.open({ find_file = true, update_root = false })

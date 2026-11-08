@@ -1,6 +1,7 @@
 local M = {
   buffer = require('utils.buffer'),
   key = require('utils.key'),
+  plugin = require('utils.plugin'),
 }
 
 function M.enabled(name, buf)
@@ -19,9 +20,11 @@ end
 
 function M.in_plugin_dir()
   local paths = { vim.fn.expand('%:p'), vim.fn.getcwd() }
-  local plugin_dir = M.plugin_path()
+  local plugin_dir = M.plugin.path()
   for _, path in ipairs(paths) do
-    if path:sub(1, #plugin_dir) == plugin_dir or _G.loaded[vim.fn.fnamemodify(path, ':t')] then return true end
+    if path:sub(1, #plugin_dir) == plugin_dir or M.plugin.has(vim.fn.fnamemodify(path, ':t'), false) then
+      return true
+    end
   end
   return false
 end
@@ -29,13 +32,6 @@ end
 function M.get(v, ...)
   if type(v) == 'function' then return v(...) end
   return v
-end
-
---- @param suffix string
-function M.gh(suffix, version, name)
-  suffix = suffix:gsub('/+$', '')
-  _G.loaded[name and name or suffix:match('([^/]+)$')] = true
-  vim.pack.add({ { src = 'https://github.com/' .. suffix, version = version, name = name } }, { confirm = false })
 end
 
 --- @return function
@@ -54,7 +50,7 @@ local repmove = {}
 --- @return table<function>
 function M.ensure_repmove(previous, next, comma, semicolon, filetypes)
   if not repmove[previous] or not repmove[next] then
-    if _G.loaded['repmove.nvim'] then
+    if M.plugin.has('repmove.nvim') then
       repmove[previous], repmove[next] = require('repmove').make(previous, next, comma, semicolon, filetypes)
     else
       repmove[previous], repmove[next] = M.ensure_function(previous), M.ensure_function(next)
@@ -145,42 +141,6 @@ function M.terminal(cmd, bufnr, win_opts)
 end
 
 function M.in_macro_executing() return vim.fn.reg_executing() ~= '' end
-
-function M.plugin_path() return vim.fn.stdpath('data') .. '/site/pack/core/opt' end
-
-local builders = {}
-local function register_build(name, fn) builders[name] = fn end
-local function build_telescope_fzf_native()
-  vim.system({ 'make' }, { cwd = M.plugin_path() .. '/telescope-fzf-native.nvim' })
-end
-local function build_nvim_treesitter() vim.cmd('TSUpdate') end
-local function build_blink_cmp() require('blink.cmp').build():pwait() end
-local function build_blink_pairs() require('blink.pairs').download():pwait() end
-register_build('telescope-fzf-native.nvim', build_telescope_fzf_native)
-register_build('nvim-treesitter', build_nvim_treesitter)
-register_build('blink.cmp', build_blink_cmp)
-register_build('blink.pairs', build_blink_pairs)
-local function build_plugin_internal(name)
-  local fn = builders[name]
-  if not fn then return end
-  fn()
-end
-
-function M.builders() return vim.tbl_keys(builders) end
-
-function M.build_plugin(names)
-  if names == nil then
-    for name in pairs(builders) do
-      build_plugin_internal(name)
-    end
-  elseif type(names) == 'table' then
-    for _, name in ipairs(names) do
-      build_plugin_internal(name)
-    end
-  else
-    build_plugin_internal(names)
-  end
-end
 
 function M.get_cnt_prefix() return vim.v.count > 0 and vim.v.count or '' end
 

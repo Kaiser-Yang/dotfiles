@@ -9,13 +9,13 @@ local function format(opts)
 end
 
 function M.jump()
-  if not _G.loaded['flash.nvim'] or not u.enabled('flash') then return false end
+  if not u.enabled('flash') or not u.plugin.has('flash.nvim') then return false end
   require('flash').jump({ search = { multi_window = true } })
   return true
 end
 
 function M.select_word()
-  if not _G.loaded['flash.nvim'] or not u.enabled('flash') then return false end
+  if not u.enabled('flash') or not u.plugin.has('flash.nvim') then return false end
   require('flash').jump({
     pattern = '.',
     search = {
@@ -30,37 +30,37 @@ function M.select_word()
 end
 
 function M.forward_search()
-  if not _G.loaded['flash.nvim'] or not u.enabled('flash') then return false end
+  if not u.enabled('flash') or not u.plugin.has('flash.nvim') then return false end
   require('flash').jump({ forward = true, wrap = true, search = { multi_window = false } })
   return true
 end
 
 function M.backward_search()
-  if not _G.loaded['flash.nvim'] or not u.enabled('flash') then return false end
+  if not u.enabled('flash') or not u.plugin.has('flash.nvim') then return false end
   require('flash').jump({ forward = false, wrap = true, search = { multi_window = false } })
   return true
 end
 
 function M.remote()
-  if not _G.loaded['flash.nvim'] or not u.enabled('flash') then return false end
+  if not u.enabled('flash') or not u.plugin.has('flash.nvim') then return false end
   require('flash').remote()
   return true
 end
 
 function M.treesitter()
-  if not _G.loaded['flash.nvim'] or not u.enabled('flash') then return false end
+  if not u.enabled('flash') or not u.plugin.has('flash.nvim') then return false end
   require('flash').treesitter({ prompt = { enabled = false } })
   return true
 end
 
 function M.treesitter_search()
-  if not _G.loaded['flash.nvim'] or not u.enabled('flash') then return false end
+  if not u.enabled('flash') or not u.plugin.has('flash.nvim') then return false end
   require('flash').treesitter_search()
   return true
 end
 
 function M.two_char_jump()
-  if not _G.loaded['flash.nvim'] or not u.enabled('flash') then return false end
+  if not u.enabled('flash') or not u.plugin.has('flash.nvim') then return false end
   local flash = require('flash')
   local first_visible_line = vim.fn.line('w0')
   local last_visible_line = vim.fn.line('w$')

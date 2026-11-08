@@ -1,10 +1,11 @@
+local u = require('utils')
 local source = {}
 
 function source.new() return setmetatable({}, { __index = source }) end
 
 function source:enabled()
   local completion = vim.b.nui_completion
-  return _G.loaded['nui.nvim'] == true
+  return u.plugin.has('nui.nvim', false) == true
     and vim.bo.buftype == 'prompt'
     and type(completion) == 'string'
     and completion ~= ''

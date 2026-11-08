@@ -26,7 +26,7 @@ function M.toggle_codelens()
 end
 
 function M.references()
-  if _G.loaded['telescope.nvim'] then
+  if u.plugin.has('telescope.nvim') then
     require('telescope.builtin').lsp_references()
   else
     vim.lsp.buf.references()
@@ -35,7 +35,7 @@ function M.references()
 end
 
 function M.implementation()
-  if _G.loaded['telescope.nvim'] then
+  if u.plugin.has('telescope.nvim') then
     require('telescope.builtin').lsp_implementations()
   else
     vim.lsp.buf.implementation()
@@ -44,7 +44,7 @@ function M.implementation()
 end
 
 function M.incoming_calls()
-  if _G.loaded['telescope.nvim'] then
+  if u.plugin.has('telescope.nvim') then
     require('telescope.builtin').lsp_incoming_calls()
   else
     vim.lsp.buf.incoming_calls()
@@ -53,7 +53,7 @@ function M.incoming_calls()
 end
 
 function M.outgoing_calls()
-  if _G.loaded['telescope.nvim'] then
+  if u.plugin.has('telescope.nvim') then
     require('telescope.builtin').lsp_outgoing_calls()
   else
     vim.lsp.buf.outgoing_calls()
@@ -62,7 +62,7 @@ function M.outgoing_calls()
 end
 
 function M.type_definition()
-  if _G.loaded['telescope.nvim'] then
+  if u.plugin.has('telescope.nvim') then
     require('telescope.builtin').lsp_type_definitions()
   else
     vim.lsp.buf.type_definition()
@@ -71,7 +71,7 @@ function M.type_definition()
 end
 
 function M.document_symbol()
-  if _G.loaded['telescope.nvim'] then
+  if u.plugin.has('telescope.nvim') then
     require('telescope.builtin').lsp_document_symbols()
   else
     vim.lsp.buf.document_symbol()
@@ -80,7 +80,7 @@ function M.document_symbol()
 end
 
 function M.dynamic_workspace_symbols()
-  if _G.loaded['telescope.nvim'] then
+  if u.plugin.has('telescope.nvim') then
     require('telescope.builtin').lsp_dynamic_workspace_symbols()
     return true
   else

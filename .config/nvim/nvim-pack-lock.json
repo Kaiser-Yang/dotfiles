@@ -214,6 +214,10 @@
     "win-resizer.nvim": {
       "rev": "4d875697c07948efb53fdeb59dc7b61956e6bca1",
       "src": "https://github.com/Kaiser-Yang/win-resizer.nvim"
+    },
+    "zpack.nvim": {
+      "rev": "bfd84e346ec69018731317fbaf01d5037a9fccff",
+      "src": "https://github.com/zuqini/zpack.nvim"
     }
   }
 }

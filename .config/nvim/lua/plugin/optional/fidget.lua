@@ -1,3 +1,5 @@
-local u = require('utils')
-u.gh('j-hui/fidget.nvim')
-require('fidget').setup({ notification = { window = { winblend = 0, avoid = { 'NvimTree' } } } })
+return {
+  'j-hui/fidget.nvim',
+  event = 'LspAttach',
+  opts = { notification = { window = { winblend = 0, avoid = { 'NvimTree' } } } },
+}

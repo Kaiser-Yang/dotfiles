@@ -17,7 +17,7 @@ local M = {
 }
 
 function M.format(opts)
-  if not _G.loaded['conform.nvim'] then return false end
+  if not u.plugin.has('conform.nvim') then return false end
   opts = vim.tbl_deep_extend('force', { bufnr = vim.api.nvim_get_current_buf(), async = true }, opts or {})
   require('conform').format(opts, function(err)
     if err then return end
@@ -42,7 +42,7 @@ function M.resize_wrap(border, reverse, abs_delta, first)
   local second = first_to_second[first]
   local delta = (border == first) and abs_delta or -abs_delta
   return function()
-    if not _G.loaded['win-resizer.nvim'] then return false end
+    if not u.plugin.has('win-resizer.nvim') then return false end
     local resize = require('win.resizer').resize
     local actual_delta = delta * vim.v.count1
     if reverse then
@@ -68,13 +68,13 @@ function M.toggle_context()
 end
 
 function M.check_flash()
-  if not _G.loaded['flash.nvim'] then return false end
+  if not u.plugin.has('flash.nvim') then return false end
   require('flash').toggle(u.enabled('flash'))
   return false
 end
 
 function M.pick_window()
-  if not _G.loaded['tabby.nvim'] then return false end
+  if not u.plugin.has('tabby.nvim') then return false end
   return '<cmd>Tabby pick_window<cr>'
 end
 

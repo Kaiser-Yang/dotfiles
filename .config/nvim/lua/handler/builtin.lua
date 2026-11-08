@@ -1,7 +1,14 @@
 local M = {}
 local u = require('utils')
+local autocmd_group = vim.api.nvim_create_augroup('LightBoatBuiltin', { clear = true })
 
 function M.backspace_count() return vim.v.count > 0 and '<Del>' or '' end
+
+function M.tag_jump()
+  vim.cmd('normal! ' .. vim.v.count1 .. vim.keycode('<C-]>'))
+  vim.cmd('normal! zvzt')
+  return true
+end
 
 local function delete_to_eow_insert()
   local orig_row, orig_col = unpack(vim.api.nvim_win_get_cursor(0))
@@ -271,7 +278,7 @@ function M.cursor_to_bol()
 end
 
 local function competi_test()
-  if not vim.fn.expand('%:p'):match('OJProblems') or not _G.loaded['competitest.nvim'] then return false end
+  if not vim.fn.expand('%:p'):match('OJProblems') or not u.plugin.has('competitest.nvim') then return false end
   if vim.api.nvim_buf_get_name(0) == '' then
     vim.cmd('CompetiTest receive problem')
     return true
@@ -302,7 +309,7 @@ function M.run_single_file()
   if filetype == 'lua' and u.in_config_dir() then
     vim.cmd('%lua')
     return true
-  elseif filetype == 'markdown' and _G.loaded['markdown-preview.nvim'] then
+  elseif filetype == 'markdown' and u.plugin.has('markdown-preview.nvim') then
     vim.cmd('MarkdownPreview')
     return true
   end
@@ -325,8 +332,26 @@ function M.toggle_lazygit()
   if lazygit_win and vim.api.nvim_win_is_valid(lazygit_win) then
     vim.api.nvim_win_hide(lazygit_win)
   else
+    local new_terminal = not lazygit_buf or not vim.api.nvim_buf_is_valid(lazygit_buf)
     lazygit_buf, lazygit_win = u.terminal('lazygit', lazygit_buf, floating_win_opts())
     if lazygit_buf then
+      if new_terminal then
+        vim.api.nvim_create_autocmd('TermClose', {
+          group = autocmd_group,
+          buffer = lazygit_buf,
+          once = true,
+          desc = 'Close Lazygit terminal when it exits',
+          callback = function(ev)
+            if vim.v.event.status ~= 0 then return end
+            vim.schedule(function()
+              if vim.api.nvim_buf_is_valid(ev.buf) then vim.api.nvim_buf_delete(ev.buf, { force = true }) end
+              if lazygit_buf == ev.buf then
+                lazygit_buf, lazygit_win = nil, nil
+              end
+            end)
+          end,
+        })
+      end
       -- Extended keyboard protocols distinguish Ctrl-[ from Esc.
       vim.keymap.set('t', '<C-[>', '<Esc>', { buffer = lazygit_buf, desc = 'Send Esc to Lazygit' })
     end
@@ -474,7 +499,7 @@ local window_extra = {
 function M.window(key)
   if window_extra[key] then
     return function()
-      if _G.loaded['vim-tmux-navigator'] then return window_extra[key] end
+      if u.plugin.has('vim-tmux-navigator') then return window_extra[key] end
       return '<c-w>' .. key
     end
   end

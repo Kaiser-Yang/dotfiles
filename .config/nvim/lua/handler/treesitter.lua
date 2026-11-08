@@ -1,7 +1,8 @@
+local u = require('utils')
 local M = {}
 
 local function check()
-  if not _G.loaded['nvim-treesitter-textobjects'] then return false end
+  if not u.plugin.has('nvim-treesitter-textobjects') then return false end
   return true
 end
 local function select(query_string, query_group)
