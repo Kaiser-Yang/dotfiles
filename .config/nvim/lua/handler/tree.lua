@@ -192,7 +192,7 @@ M.open_focus_reveal = function()
   if not _G.loaded['nvim-tree.lua'] then return false end
   local tree = require('nvim-tree.api').tree
   if not tree.is_visible() then
-    tree.open()
+    tree.open({ find_file = true, update_root = false })
     tree.focus()
   elseif vim.bo.filetype ~= 'NvimTree' then
     tree.focus()
