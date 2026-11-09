@@ -403,8 +403,43 @@ function M.system_put()
   end
 end
 
+function M.comment_line_operator(mode)
+  local view = vim.fn.winsaveview()
+  local before = vim.api.nvim_get_current_line()
+  require('vim._comment').operator(mode)
+  local after = vim.api.nvim_get_current_line()
+
+  -- The native operator replaces whole lines, so marks cannot track the original text.
+  local shorter, longer, direction = before, after, 1
+  if #after < #before then shorter, longer, direction = after, before, -1 end
+  local indent, text = shorter:match('^(%s*)(.*)$')
+  if text ~= '' and before ~= after then
+    local start = longer:find(text, #indent + 1, true)
+    -- Prefer the configured prefix when the text itself also occurs in a comment delimiter.
+    local left = vim.bo.commentstring:match('^(.-)%%s') or ''
+    local expected = #indent + #left + 1
+    if longer:sub(expected, expected + #text - 1) == text then start = expected end
+    if start then
+      local prefix = 0
+      while prefix < #indent and before:sub(prefix + 1, prefix + 1) == after:sub(prefix + 1, prefix + 1) do
+        prefix = prefix + 1
+      end
+      if view.col >= prefix then view.col = math.max(prefix, view.col + direction * (start - #indent - 1)) end
+    end
+  end
+
+  vim.api.nvim_win_set_cursor(0, { view.lnum, math.min(view.col, math.max(0, #after - 1)) })
+  view.col = vim.api.nvim_win_get_cursor(0)[2]
+  view.curswant = vim.fn.virtcol('.') - 1
+  vim.fn.winrestview(view)
+end
+
 local function comment() return require('vim._comment').operator() end
-local function comment_line() return require('vim._comment').operator() .. '_' end
+local function comment_line()
+  vim.o.operatorfunc = "v:lua.require'handler.builtin'.comment_line_operator"
+  -- Unlike '_', '$' keeps the original column when the operator starts, including dot-repeat.
+  return 'g@$'
+end
 local function comment_line_insert() return toggle_comment_insert_mode() end
 local function comment_selection() return comment() end
 function M.toggle_comment()
