@@ -55,6 +55,18 @@ vim.api.nvim_create_autocmd('InsertEnter', {
   end,
 })
 
+vim.api.nvim_create_autocmd('CmdUndefined', {
+  desc = 'Remove truly undefined commands from command history',
+  group = autocmd_group,
+  callback = function(ev)
+    local command = ev.match
+    vim.schedule(function()
+      if command == '' or vim.fn.exists(':' .. command) > 0 then return end
+      local latest = vim.fn.histget('cmd', -1)
+      if latest ~= '' and latest:find(command, 1, true) then vim.fn.histdel('cmd', -1) end
+    end)
+  end,
+})
 local limit = 1024 * 1024 -- 1 MB
 local timeout = 300 -- Unit: ms
 vim.api.nvim_create_autocmd('TextYankPost', {
