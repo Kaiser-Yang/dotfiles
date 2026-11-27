@@ -1,6 +1,6 @@
-local in_git_repo = vim.fs.root(0, '.git') ~= nil
+local enabled = vim.fn.argc(-1) == 0 and vim.fs.root(vim.fn.getcwd(), '.git') ~= nil
 return {
-  cond = in_git_repo,
+  cond = enabled,
   lazy = false,
   'rmagatti/auto-session',
   dependencies = {
@@ -8,9 +8,9 @@ return {
   },
   opts = {
     session_lens = { picker = 'telescope', load_on_setup = false },
-    auto_save = in_git_repo,
-    auto_create = in_git_repo,
-    auto_restore = in_git_repo,
+    auto_save = enabled,
+    auto_create = enabled,
+    auto_restore = enabled,
     save_and_restore_shada = true,
   },
   priority = -1,
