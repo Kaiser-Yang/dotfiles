@@ -8,15 +8,20 @@ local function get_running_program(pane)
     if not proc_path then return '' end
     local proc_name = basename(proc_path)
     if proc_name == 'tmux' then
+        local tty = pane:get_tty_name()
+        if not tty then return '' end
         local ok, stdout = wezterm.run_child_process({
-            'env',
-            'PATH_ONLY=true',
-            os.getenv('SHELL'),
-            '-ci',
-            "tmux display-message -p -t . '#{pane_current_command}'",
+            proc_path,
+            'list-clients',
+            '-F',
+            '#{client_tty}\t#{pane_current_command}',
         })
         if not ok then return '' end
-        if stdout then return stdout:gsub('[\r\n]+', '') end
+        for line in (stdout or ''):gmatch('[^\r\n]+') do
+            local client_tty, command = line:match('^(.-)\t(.*)$')
+            if client_tty == tty then return basename(command) end
+        end
+        return ''
     end
     return proc_name
 end
@@ -45,7 +50,7 @@ return {
                 local prog = get_running_program(pane)
                 if prog == 'nvim' then
                     window:perform_action(act.SendKey({ key = 'v', mods = 'ALT' }), pane)
-                elseif prog == 'coco' or prog == 'traex' then
+                elseif prog == 'coco' or prog == 'traex' or prog == 'traecli' then
                     window:perform_action(act.SendKey({ key = 'v', mods = 'CTRL' }), pane)
                 else
                     window:perform_action(act.PasteFrom('Clipboard'), pane)
