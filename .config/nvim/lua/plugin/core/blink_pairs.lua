@@ -1,7 +1,7 @@
 return {
-  'saghen/blink.pairs',
-  build = function() require('blink.pairs').download():pwait() end,
-  version = vim.version.range('*'),
+  'Kaiser-Yang/blink.pairs',
+  build = function() require('blink.pairs').build():pwait() end,
+  version = 'main',
   dependencies = {
     'saghen/blink.lib',
   },
@@ -36,7 +36,7 @@ return {
     },
   },
   config = function(_, opts)
-    if not require('blink.pairs').library_available() then require('blink.pairs').download():pwait() end
+    if not require('blink.pairs').library_available() then require('blink.pairs').build():pwait() end
 
     require('blink.pairs').setup(opts)
   end,

@@ -33,9 +33,9 @@
       "src": "https://github.com/saghen/blink.lib"
     },
     "blink.pairs": {
-      "rev": "c382bc4ba0229211c8ae19491bb7aa930c051a42",
-      "src": "https://github.com/saghen/blink.pairs",
-      "version": ">=0.0.0"
+      "rev": "376ee84cdc8b2bf875a2c4e9518f06dbc436d60d",
+      "src": "https://github.com/Kaiser-Yang/blink.pairs",
+      "version": "'main'"
     },
     "catppuccin": {
       "rev": "edefef779ab08ce1a4a404713e3012b0d202bd35",
@@ -114,8 +114,9 @@
       "src": "https://github.com/theHamsta/nvim-dap-virtual-text"
     },
     "nvim-highlight-colors": {
-      "rev": "e4c7af0211866162d999ce0bdd6a029302e19139",
-      "src": "https://github.com/brenoprata10/nvim-highlight-colors"
+      "rev": "84a490aef347a5521b1bdccc3d27f80aaa4ae223",
+      "src": "https://github.com/Kaiser-Yang/nvim-highlight-colors",
+      "version": "'fix/color-match-positions'"
     },
     "nvim-lspconfig": {
       "rev": "460bb34e7be114f1fda7815781696bc701e60f83",
@@ -139,8 +140,9 @@
       "src": "https://github.com/nvim-treesitter/nvim-treesitter-context"
     },
     "nvim-treesitter-endwise": {
-      "rev": "71e60ffe56d4960b890a5ce51ac3754f55d1e15a",
-      "src": "https://github.com/Kaiser-Yang/nvim-treesitter-endwise"
+      "rev": "336085b18fbebe40189fd4e88df7b94a3bb89319",
+      "src": "https://github.com/Kaiser-Yang/nvim-treesitter-endwise",
+      "version": "'master'"
     },
     "nvim-treesitter-textobjects": {
       "rev": "5c7b0263797dfd1bd6202f2b219f3b53a80b2187",

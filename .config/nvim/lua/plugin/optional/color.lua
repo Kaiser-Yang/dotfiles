@@ -1,5 +1,6 @@
 return {
-  'brenoprata10/nvim-highlight-colors',
+  'Kaiser-Yang/nvim-highlight-colors',
+  version = 'fix/color-match-positions',
   ft = {
     'css',
     'scss',
