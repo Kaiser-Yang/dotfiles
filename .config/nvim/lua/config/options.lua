@@ -1,4 +1,5 @@
--- We use another explorer instead of netrw, so disable it
+-- Use nvim-tree instead of the built-in directory browsers
+vim.g.loaded_nvim_dir_plugin = 1
 vim.g.loaded_netrw = 1
 vim.g.loaded_netrwPlugin = 1
 

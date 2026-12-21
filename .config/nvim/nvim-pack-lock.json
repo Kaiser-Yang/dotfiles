@@ -58,7 +58,7 @@
       "src": "https://github.com/j-hui/fidget.nvim"
     },
     "flash.nvim": {
-      "rev": "a75030fbcfe1d0ab0e96000dab995fc59338b6f1",
+      "rev": "a16faeed9e1af0667a1a60e7e088178f0f605299",
       "src": "https://github.com/Kaiser-Yang/flash.nvim"
     },
     "gitsigns.nvim": {

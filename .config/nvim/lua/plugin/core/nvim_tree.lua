@@ -182,7 +182,7 @@ return {
             vim.api.nvim_win_call(lastWinId, function()
               if not tree.is_visible() then
                 tree.open()
-                vim.api.nvim_win_set_width(tree.winid(), treeWidth)
+                vim.api.nvim_win_resize(tree.winid(), treeWidth, -1)
               end
             end)
           end)

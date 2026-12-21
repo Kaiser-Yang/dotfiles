@@ -141,7 +141,7 @@ M.copy_node_information = function()
     { key = 'PATH (CWD)', value = modify(filepath, ':.') },
     { key = 'FILENAME', value = filename },
     { key = 'PATH', value = filepath },
-    { key = 'URI', value = vim.uri_from_fname(filepath) },
+    { key = 'URI', value = vim.uri.from_fname(filepath) },
     { key = 'BASENAME', value = modify(filename, ':r') },
     { key = 'EXTENSION', value = modify(filename, ':e') },
     { key = 'PATH (HOME)', value = modify(filepath, ':~') },
