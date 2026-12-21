@@ -157,6 +157,10 @@
       "rev": "d1656221836207787b8a7969cc2dc72668c4742a",
       "src": "https://github.com/Weissle/persistent-breakpoints.nvim"
     },
+    "pinhl.nvim": {
+      "rev": "c3fb02d7b61d286bc3a8b3fce94207068fd9cb72",
+      "src": "https://github.com/Kaiser-Yang/pinhl.nvim"
+    },
     "plenary.nvim": {
       "rev": "74b06c6c75e4eeb3108ec01852001636d85a932b",
       "src": "https://github.com/nvim-lua/plenary.nvim"

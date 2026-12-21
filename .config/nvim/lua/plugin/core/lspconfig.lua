@@ -4,44 +4,6 @@ return {
   event = { 'BufReadPre', 'BufNewFile' },
   config = function()
     local u = require('utils')
-    --- @type integer
-    local autocmd_group = vim.api.nvim_create_augroup('LightBoatLspConfig', { clear = true })
-
-    vim.api.nvim_create_autocmd('LspAttach', {
-      desc = 'Enable some LSP features',
-      group = autocmd_group,
-      callback = function(ev)
-        local client = vim.lsp.get_client_by_id(ev.data.client_id)
-        local highlight_enabled = client and client:supports_method('textDocument/documentHighlight', ev.buf)
-        if highlight_enabled then
-          vim.api.nvim_create_autocmd('CursorHold', {
-            desc = 'LSP document highlight',
-            group = autocmd_group,
-            buffer = ev.buf,
-            callback = function() require('handler.lsp_highlight').document_highlight() end,
-          })
-          vim.api.nvim_create_autocmd({ 'CursorMovedI', 'CursorMovedC', 'CursorMoved', 'ModeChanged', 'BufLeave' }, {
-            desc = 'Clear LSP document highlight',
-            group = autocmd_group,
-            buffer = ev.buf,
-            callback = vim.lsp.buf.clear_references,
-          })
-        end
-        vim.api.nvim_create_autocmd('LspDetach', {
-          desc = 'Clear LSP auto commands',
-          group = autocmd_group,
-          buffer = ev.buf,
-          once = true,
-          callback = function(ev2)
-            if highlight_enabled then
-              vim.lsp.buf.clear_references()
-              vim.api.nvim_clear_autocmds({ group = autocmd_group, buffer = ev2.buf })
-            end
-          end,
-        })
-      end,
-    })
-
     vim.lsp.config('*', {
       capabilities = vim.tbl_deep_extend('force', {
         textDocument = {

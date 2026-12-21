@@ -21,6 +21,8 @@ return {
   require('plugin.optional.markdown_preview'),
   -- Better UI for vim.ui.input / vim.ui.select
   require('plugin.optional.nui'),
+  -- Pinned symbol reference highlights
+  require('plugin.optional.pinhl'),
   -- Markdown viewer
   require('plugin.optional.render_markdown'),
   -- Tmux Navigator
