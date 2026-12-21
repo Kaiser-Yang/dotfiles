@@ -67,10 +67,11 @@ vim.api.nvim_create_autocmd('CmdUndefined', {
     end)
   end,
 })
+
 local limit = 1024 * 1024 -- 1 MB
 local timeout = 300 -- Unit: ms
-vim.api.nvim_create_autocmd('TextYankPost', {
-  desc = 'Highlight after yanking',
+vim.api.nvim_create_autocmd({ 'TextYankPost', 'TextPutPost' }, {
+  desc = 'Highlight after yanking or putting',
   group = autocmd_group,
   callback = function()
     assert(vim.v.event.regcontents)
@@ -84,7 +85,7 @@ vim.api.nvim_create_autocmd('TextYankPost', {
         break
       end
     end
-    if should_hl then vim.hl.on_yank({ timeout = timeout }) end
+    if should_hl then vim.hl.hl_op({ timeout = timeout }) end
   end,
 })
 
